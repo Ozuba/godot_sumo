@@ -1,4 +1,5 @@
 #include "SumoPerson.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/Person.h>
 #include <libsumo/libtraci.h>
 
@@ -78,8 +79,14 @@ void SumoPerson::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("setActionStepLength" , "typeID", "actionStepLength", "resetActionOffset"), &SumoPerson::setActionStepLength);
     godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("setBoardingDuration" , "typeID", "boardingDuration"), &SumoPerson::setBoardingDuration);
     godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("setImpatience" , "typeID", "impatience"), &SumoPerson::setImpatience);
+    godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoPerson::subscribe);
     godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("unsubscribe" , "objectID"), &SumoPerson::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoPerson::subscribeContext);
     godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoPerson::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("getAllSubscriptionResults" ), &SumoPerson::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoPerson::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoPerson::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoPerson::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoPerson", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoPerson::subscribeParameterWithKey);
 }
 
@@ -426,12 +433,40 @@ void SumoPerson::setImpatience(const godot::String& typeID, double impatience) {
     libtraci::Person::setImpatience(std::string(typeID.utf8().get_data()), impatience);
 }
 
+void SumoPerson::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Person::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoPerson::unsubscribe(const godot::String& objectID) {
     libtraci::Person::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoPerson::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Person::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoPerson::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::Person::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoPerson::getAllSubscriptionResults() {
+    auto result = libtraci::Person::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoPerson::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Person::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoPerson::getAllContextSubscriptionResults() {
+    auto result = libtraci::Person::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoPerson::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Person::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoPerson::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

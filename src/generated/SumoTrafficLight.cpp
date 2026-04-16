@@ -1,4 +1,5 @@
 #include "SumoTrafficLight.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/TrafficLight.h>
 #include <libsumo/libtraci.h>
 
@@ -20,8 +21,14 @@ void SumoTrafficLight::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("getIDCount" ), &SumoTrafficLight::getIDCount);
     godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("getParameter" , "objectID", "param"), &SumoTrafficLight::getParameter);
     godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("setParameter" , "objectID", "param", "value"), &SumoTrafficLight::setParameter);
+    godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoTrafficLight::subscribe);
     godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("unsubscribe" , "objectID"), &SumoTrafficLight::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoTrafficLight::subscribeContext);
     godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoTrafficLight::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("getAllSubscriptionResults" ), &SumoTrafficLight::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoTrafficLight::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoTrafficLight::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoTrafficLight::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoTrafficLight::subscribeParameterWithKey);
     godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("setRedYellowGreenState" , "tlsID", "state"), &SumoTrafficLight::setRedYellowGreenState);
     godot::ClassDB::bind_static_method("SumoTrafficLight", godot::D_METHOD("setPhase" , "tlsID", "index"), &SumoTrafficLight::setPhase);
@@ -121,12 +128,40 @@ void SumoTrafficLight::setParameter(const godot::String& objectID, const godot::
     libtraci::TrafficLight::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
 }
 
+void SumoTrafficLight::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::TrafficLight::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoTrafficLight::unsubscribe(const godot::String& objectID) {
     libtraci::TrafficLight::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoTrafficLight::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::TrafficLight::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoTrafficLight::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::TrafficLight::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoTrafficLight::getAllSubscriptionResults() {
+    auto result = libtraci::TrafficLight::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoTrafficLight::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::TrafficLight::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoTrafficLight::getAllContextSubscriptionResults() {
+    auto result = libtraci::TrafficLight::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoTrafficLight::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::TrafficLight::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoTrafficLight::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

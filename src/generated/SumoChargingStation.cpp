@@ -1,4 +1,5 @@
 #include "SumoChargingStation.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/ChargingStation.h>
 #include <libsumo/libtraci.h>
 
@@ -17,8 +18,14 @@ void SumoChargingStation::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("getIDCount" ), &SumoChargingStation::getIDCount);
     godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("getParameter" , "objectID", "param"), &SumoChargingStation::getParameter);
     godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("setParameter" , "objectID", "param", "value"), &SumoChargingStation::setParameter);
+    godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoChargingStation::subscribe);
     godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("unsubscribe" , "objectID"), &SumoChargingStation::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoChargingStation::subscribeContext);
     godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoChargingStation::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("getAllSubscriptionResults" ), &SumoChargingStation::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoChargingStation::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoChargingStation::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoChargingStation::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoChargingStation::subscribeParameterWithKey);
     godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("setChargingPower" , "stopID", "power"), &SumoChargingStation::setChargingPower);
     godot::ClassDB::bind_static_method("SumoChargingStation", godot::D_METHOD("setEfficiency" , "stopID", "efficiency"), &SumoChargingStation::setEfficiency);
@@ -95,12 +102,40 @@ void SumoChargingStation::setParameter(const godot::String& objectID, const godo
     libtraci::ChargingStation::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
 }
 
+void SumoChargingStation::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::ChargingStation::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoChargingStation::unsubscribe(const godot::String& objectID) {
     libtraci::ChargingStation::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoChargingStation::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::ChargingStation::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoChargingStation::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::ChargingStation::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoChargingStation::getAllSubscriptionResults() {
+    auto result = libtraci::ChargingStation::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoChargingStation::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::ChargingStation::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoChargingStation::getAllContextSubscriptionResults() {
+    auto result = libtraci::ChargingStation::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoChargingStation::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::ChargingStation::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoChargingStation::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

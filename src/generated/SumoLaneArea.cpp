@@ -1,4 +1,5 @@
 #include "SumoLaneArea.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/LaneArea.h>
 #include <libsumo/libtraci.h>
 
@@ -28,8 +29,14 @@ void SumoLaneArea::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("getIDCount" ), &SumoLaneArea::getIDCount);
     godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("getParameter" , "objectID", "param"), &SumoLaneArea::getParameter);
     godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("setParameter" , "objectID", "param", "value"), &SumoLaneArea::setParameter);
+    godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoLaneArea::subscribe);
     godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("unsubscribe" , "objectID"), &SumoLaneArea::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoLaneArea::subscribeContext);
     godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoLaneArea::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("getAllSubscriptionResults" ), &SumoLaneArea::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoLaneArea::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoLaneArea::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoLaneArea::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoLaneArea", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoLaneArea::subscribeParameterWithKey);
 }
 
@@ -156,12 +163,40 @@ void SumoLaneArea::setParameter(const godot::String& objectID, const godot::Stri
     libtraci::LaneArea::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
 }
 
+void SumoLaneArea::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::LaneArea::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoLaneArea::unsubscribe(const godot::String& objectID) {
     libtraci::LaneArea::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoLaneArea::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::LaneArea::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoLaneArea::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::LaneArea::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoLaneArea::getAllSubscriptionResults() {
+    auto result = libtraci::LaneArea::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoLaneArea::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::LaneArea::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoLaneArea::getAllContextSubscriptionResults() {
+    auto result = libtraci::LaneArea::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoLaneArea::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::LaneArea::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoLaneArea::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

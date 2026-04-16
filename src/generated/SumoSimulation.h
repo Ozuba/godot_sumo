@@ -71,7 +71,15 @@ public:
     static void saveState(const godot::String& fileName);
     static double loadState(const godot::String& fileName);
     static void writeMessage(const godot::String& msg);
+    static void subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params);
     static void unsubscribe(const godot::String& objectID);
+    static void subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params);
     static void unsubscribeContext(const godot::String& objectID, int domain, double dist);
+    static godot::Dictionary getAllSubscriptionResults();
+    static godot::Dictionary getSubscriptionResults(const godot::String& objectID);
+    static godot::Dictionary getAllContextSubscriptionResults();
+    static godot::Dictionary getContextSubscriptionResults(const godot::String& objectID);
     static void subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime);
+    static void subscribe_3(const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary parameters);
+    static godot::Dictionary getSubscriptionResults_1();
 };

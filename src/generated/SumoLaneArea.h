@@ -37,7 +37,13 @@ public:
     static int getIDCount();
     static godot::String getParameter(const godot::String& objectID, const godot::String& param);
     static void setParameter(const godot::String& objectID, const godot::String& param, const godot::String& value);
+    static void subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params);
     static void unsubscribe(const godot::String& objectID);
+    static void subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params);
     static void unsubscribeContext(const godot::String& objectID, int domain, double dist);
+    static godot::Dictionary getAllSubscriptionResults();
+    static godot::Dictionary getSubscriptionResults(const godot::String& objectID);
+    static godot::Dictionary getAllContextSubscriptionResults();
+    static godot::Dictionary getContextSubscriptionResults(const godot::String& objectID);
     static void subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime);
 };

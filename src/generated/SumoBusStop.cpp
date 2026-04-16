@@ -1,4 +1,5 @@
 #include "SumoBusStop.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/BusStop.h>
 #include <libsumo/libtraci.h>
 
@@ -15,8 +16,14 @@ void SumoBusStop::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("getIDCount" ), &SumoBusStop::getIDCount);
     godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("getParameter" , "objectID", "param"), &SumoBusStop::getParameter);
     godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("setParameter" , "objectID", "param", "value"), &SumoBusStop::setParameter);
+    godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoBusStop::subscribe);
     godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("unsubscribe" , "objectID"), &SumoBusStop::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoBusStop::subscribeContext);
     godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoBusStop::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("getAllSubscriptionResults" ), &SumoBusStop::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoBusStop::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoBusStop::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoBusStop::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoBusStop", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoBusStop::subscribeParameterWithKey);
 }
 
@@ -79,12 +86,40 @@ void SumoBusStop::setParameter(const godot::String& objectID, const godot::Strin
     libtraci::BusStop::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
 }
 
+void SumoBusStop::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::BusStop::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoBusStop::unsubscribe(const godot::String& objectID) {
     libtraci::BusStop::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoBusStop::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::BusStop::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoBusStop::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::BusStop::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoBusStop::getAllSubscriptionResults() {
+    auto result = libtraci::BusStop::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoBusStop::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::BusStop::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoBusStop::getAllContextSubscriptionResults() {
+    auto result = libtraci::BusStop::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoBusStop::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::BusStop::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoBusStop::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

@@ -1,4 +1,5 @@
 #include "SumoSimulation.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/Simulation.h>
 #include <libsumo/libtraci.h>
 
@@ -62,9 +63,17 @@ void SumoSimulation::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("saveState" , "fileName"), &SumoSimulation::saveState);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("loadState" , "fileName"), &SumoSimulation::loadState);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("writeMessage" , "msg"), &SumoSimulation::writeMessage);
+    godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoSimulation::subscribe);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("unsubscribe" , "objectID"), &SumoSimulation::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoSimulation::subscribeContext);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoSimulation::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getAllSubscriptionResults" ), &SumoSimulation::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoSimulation::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoSimulation::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoSimulation::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoSimulation::subscribeParameterWithKey);
+    godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("subscribe_3" , "varIDs", "begin", "end", "parameters"), &SumoSimulation::subscribe_3);
+    godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getSubscriptionResults_1" ), &SumoSimulation::getSubscriptionResults_1);
 }
 
 bool SumoSimulation::isLibsumo() {
@@ -351,15 +360,52 @@ void SumoSimulation::writeMessage(const godot::String& msg) {
     libtraci::Simulation::writeMessage(std::string(msg.utf8().get_data()));
 }
 
+void SumoSimulation::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Simulation::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoSimulation::unsubscribe(const godot::String& objectID) {
     libtraci::Simulation::unsubscribe(std::string(objectID.utf8().get_data()));
+}
+
+void SumoSimulation::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Simulation::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
 }
 
 void SumoSimulation::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::Simulation::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
 }
 
+godot::Dictionary SumoSimulation::getAllSubscriptionResults() {
+    auto result = libtraci::Simulation::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoSimulation::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Simulation::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoSimulation::getAllContextSubscriptionResults() {
+    auto result = libtraci::Simulation::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoSimulation::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Simulation::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
 void SumoSimulation::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {
     libtraci::Simulation::subscribeParameterWithKey(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), beginTime, endTime);
+}
+
+void SumoSimulation::subscribe_3(const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary parameters) {
+    libtraci::Simulation::subscribe([&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
+godot::Dictionary SumoSimulation::getSubscriptionResults_1() {
+    auto result = libtraci::Simulation::getSubscriptionResults();
+    return SumoTypeHelper::to_godot(result);
 }
 

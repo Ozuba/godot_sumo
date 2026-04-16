@@ -1,4 +1,5 @@
 #include "SumoMultiEntryExit.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/MultiEntryExit.h>
 #include <libsumo/libtraci.h>
 
@@ -19,8 +20,14 @@ void SumoMultiEntryExit::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("getIDCount" ), &SumoMultiEntryExit::getIDCount);
     godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("getParameter" , "objectID", "param"), &SumoMultiEntryExit::getParameter);
     godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("setParameter" , "objectID", "param", "value"), &SumoMultiEntryExit::setParameter);
+    godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoMultiEntryExit::subscribe);
     godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("unsubscribe" , "objectID"), &SumoMultiEntryExit::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoMultiEntryExit::subscribeContext);
     godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoMultiEntryExit::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("getAllSubscriptionResults" ), &SumoMultiEntryExit::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoMultiEntryExit::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoMultiEntryExit::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoMultiEntryExit::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoMultiEntryExit", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoMultiEntryExit::subscribeParameterWithKey);
 }
 
@@ -103,12 +110,40 @@ void SumoMultiEntryExit::setParameter(const godot::String& objectID, const godot
     libtraci::MultiEntryExit::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
 }
 
+void SumoMultiEntryExit::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::MultiEntryExit::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoMultiEntryExit::unsubscribe(const godot::String& objectID) {
     libtraci::MultiEntryExit::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoMultiEntryExit::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::MultiEntryExit::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoMultiEntryExit::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::MultiEntryExit::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoMultiEntryExit::getAllSubscriptionResults() {
+    auto result = libtraci::MultiEntryExit::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoMultiEntryExit::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::MultiEntryExit::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoMultiEntryExit::getAllContextSubscriptionResults() {
+    auto result = libtraci::MultiEntryExit::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoMultiEntryExit::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::MultiEntryExit::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoMultiEntryExit::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

@@ -1,4 +1,5 @@
 #include "SumoGUI.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/GUI.h>
 #include <libsumo/libtraci.h>
 
@@ -25,8 +26,14 @@ void SumoGUI::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getIDCount" ), &SumoGUI::getIDCount);
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getParameter" , "objectID", "param"), &SumoGUI::getParameter);
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("setParameter" , "objectID", "param", "value"), &SumoGUI::setParameter);
+    godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoGUI::subscribe);
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("unsubscribe" , "objectID"), &SumoGUI::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoGUI::subscribeContext);
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoGUI::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getAllSubscriptionResults" ), &SumoGUI::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoGUI::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoGUI::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoGUI::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoGUI::subscribeParameterWithKey);
 }
 
@@ -128,12 +135,40 @@ void SumoGUI::setParameter(const godot::String& objectID, const godot::String& p
     libtraci::GUI::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
 }
 
+void SumoGUI::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::GUI::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoGUI::unsubscribe(const godot::String& objectID) {
     libtraci::GUI::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoGUI::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::GUI::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoGUI::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::GUI::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoGUI::getAllSubscriptionResults() {
+    auto result = libtraci::GUI::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoGUI::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::GUI::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoGUI::getAllContextSubscriptionResults() {
+    auto result = libtraci::GUI::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoGUI::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::GUI::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoGUI::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

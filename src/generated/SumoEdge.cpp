@@ -1,4 +1,5 @@
 #include "SumoEdge.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/Edge.h>
 #include <libsumo/libtraci.h>
 
@@ -34,8 +35,14 @@ void SumoEdge::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("getIDCount" ), &SumoEdge::getIDCount);
     godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("getParameter" , "objectID", "param"), &SumoEdge::getParameter);
     godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("setParameter" , "objectID", "param", "value"), &SumoEdge::setParameter);
+    godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoEdge::subscribe);
     godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("unsubscribe" , "objectID"), &SumoEdge::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoEdge::subscribeContext);
     godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoEdge::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("getAllSubscriptionResults" ), &SumoEdge::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoEdge::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoEdge::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoEdge::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoEdge::subscribeParameterWithKey);
     godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("setAllowed" , "edgeID", "allowedClasses"), &SumoEdge::setAllowed);
     godot::ClassDB::bind_static_method("SumoEdge", godot::D_METHOD("setAllowed_1" , "edgeID", "allowedClasses"), &SumoEdge::setAllowed_1);
@@ -201,12 +208,40 @@ void SumoEdge::setParameter(const godot::String& objectID, const godot::String& 
     libtraci::Edge::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
 }
 
+void SumoEdge::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Edge::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoEdge::unsubscribe(const godot::String& objectID) {
     libtraci::Edge::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoEdge::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Edge::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoEdge::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::Edge::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoEdge::getAllSubscriptionResults() {
+    auto result = libtraci::Edge::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoEdge::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Edge::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoEdge::getAllContextSubscriptionResults() {
+    auto result = libtraci::Edge::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoEdge::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Edge::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoEdge::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

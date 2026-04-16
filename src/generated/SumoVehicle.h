@@ -155,8 +155,14 @@ public:
     static void setActionStepLength(const godot::String& typeID, double actionStepLength, bool resetActionOffset);
     static void setBoardingDuration(const godot::String& typeID, double boardingDuration);
     static void setImpatience(const godot::String& typeID, double impatience);
+    static void subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params);
     static void unsubscribe(const godot::String& objectID);
+    static void subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params);
     static void unsubscribeContext(const godot::String& objectID, int domain, double dist);
+    static godot::Dictionary getAllSubscriptionResults();
+    static godot::Dictionary getSubscriptionResults(const godot::String& objectID);
+    static godot::Dictionary getAllContextSubscriptionResults();
+    static godot::Dictionary getContextSubscriptionResults(const godot::String& objectID);
     static void subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime);
     static void subscribeLeader(const godot::String& vehID, double dist, double begin, double end);
     static void addSubscriptionFilterLanes(const godot::PackedInt32Array& lanes, bool noOpposite, double downstreamDist, double upstreamDist);

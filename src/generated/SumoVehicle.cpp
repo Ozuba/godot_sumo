@@ -1,4 +1,5 @@
 #include "SumoVehicle.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/Vehicle.h>
 #include <libsumo/libtraci.h>
 
@@ -146,8 +147,14 @@ void SumoVehicle::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("setActionStepLength" , "typeID", "actionStepLength", "resetActionOffset"), &SumoVehicle::setActionStepLength);
     godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("setBoardingDuration" , "typeID", "boardingDuration"), &SumoVehicle::setBoardingDuration);
     godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("setImpatience" , "typeID", "impatience"), &SumoVehicle::setImpatience);
+    godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoVehicle::subscribe);
     godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("unsubscribe" , "objectID"), &SumoVehicle::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoVehicle::subscribeContext);
     godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoVehicle::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("getAllSubscriptionResults" ), &SumoVehicle::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoVehicle::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoVehicle::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoVehicle::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoVehicle::subscribeParameterWithKey);
     godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("subscribeLeader" , "vehID", "dist", "begin", "end"), &SumoVehicle::subscribeLeader);
     godot::ClassDB::bind_static_method("SumoVehicle", godot::D_METHOD("addSubscriptionFilterLanes" , "lanes", "noOpposite", "downstreamDist", "upstreamDist"), &SumoVehicle::addSubscriptionFilterLanes);
@@ -820,12 +827,40 @@ void SumoVehicle::setImpatience(const godot::String& typeID, double impatience) 
     libtraci::Vehicle::setImpatience(std::string(typeID.utf8().get_data()), impatience);
 }
 
+void SumoVehicle::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Vehicle::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoVehicle::unsubscribe(const godot::String& objectID) {
     libtraci::Vehicle::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoVehicle::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Vehicle::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoVehicle::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::Vehicle::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoVehicle::getAllSubscriptionResults() {
+    auto result = libtraci::Vehicle::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoVehicle::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Vehicle::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoVehicle::getAllContextSubscriptionResults() {
+    auto result = libtraci::Vehicle::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoVehicle::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Vehicle::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoVehicle::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

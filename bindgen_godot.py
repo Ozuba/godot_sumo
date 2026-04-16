@@ -37,6 +37,12 @@ def to_godot_type(cpp_type):
         return 'godot::PackedFloat64Array'
     if base_type == 'std::vector<int>':
         return 'godot::PackedInt32Array'
+    if base_type == 'libsumo::TraCIResults':
+        return 'godot::Dictionary'
+    if base_type == 'libsumo::SubscriptionResults':
+        return 'godot::Dictionary'
+    if base_type == 'libsumo::ContextSubscriptionResults':
+        return 'godot::Dictionary'
     
     # Generic unhandled for now
     return None
@@ -54,6 +60,13 @@ def type_conversion_to_godot(cpp_type, var_name):
         return f"godot::Vector3({var_name}.x, {var_name}.y, {var_name}.z)"
     if g_type in ['godot::PackedFloat64Array', 'godot::PackedInt32Array']:
         return f"[&]() {{ {g_type} gd_arr; for(const auto& v : {var_name}) gd_arr.push_back(v); return gd_arr; }}()"
+    if g_type == 'godot::Dictionary':
+        if 'ContextSubscriptionResults' in cpp_type:
+            return f"SumoTypeHelper::to_godot_context_subscriptions({var_name})"
+        elif 'SubscriptionResults' in cpp_type:
+            return f"SumoTypeHelper::to_godot_subscriptions({var_name})"
+        else:
+            return f"SumoTypeHelper::to_godot({var_name})"
     
     return var_name # direct cast (int, double, bool)
 
@@ -71,6 +84,8 @@ def type_conversion_to_cpp(cpp_type, var_name):
     if base_type in ['std::vector<double>', 'std::vector<int>']:
         c_type = "double" if "double" in base_type else "int"
         return f"[&]() {{ std::vector<{c_type}> c_arr; for(int i=0; i<{var_name}.size(); ++i) c_arr.push_back({var_name}[i]); return c_arr; }}()"
+    if base_type == 'libsumo::TraCIResults':
+        return f"libsumo::TraCIResults()"
     
     return var_name
 
@@ -181,6 +196,7 @@ public:
         
     # Generate CPP
     cpp_content = f"""#include "{godot_class_name}.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/{class_name}.h>
 #include <libsumo/libtraci.h>
 

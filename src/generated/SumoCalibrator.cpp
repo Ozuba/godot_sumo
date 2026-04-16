@@ -1,4 +1,5 @@
 #include "SumoCalibrator.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/Calibrator.h>
 #include <libsumo/libtraci.h>
 
@@ -20,8 +21,14 @@ void SumoCalibrator::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("getIDCount" ), &SumoCalibrator::getIDCount);
     godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("getParameter" , "objectID", "param"), &SumoCalibrator::getParameter);
     godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("setParameter" , "objectID", "param", "value"), &SumoCalibrator::setParameter);
+    godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoCalibrator::subscribe);
     godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("unsubscribe" , "objectID"), &SumoCalibrator::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoCalibrator::subscribeContext);
     godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoCalibrator::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("getAllSubscriptionResults" ), &SumoCalibrator::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoCalibrator::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoCalibrator::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoCalibrator::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoCalibrator::subscribeParameterWithKey);
     godot::ClassDB::bind_static_method("SumoCalibrator", godot::D_METHOD("setFlow" , "calibratorID", "begin", "end", "vehsPerHour", "speed", "typeID", "routeID", "departLane", "departSpeed"), &SumoCalibrator::setFlow);
 }
@@ -110,12 +117,40 @@ void SumoCalibrator::setParameter(const godot::String& objectID, const godot::St
     libtraci::Calibrator::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
 }
 
+void SumoCalibrator::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Calibrator::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoCalibrator::unsubscribe(const godot::String& objectID) {
     libtraci::Calibrator::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoCalibrator::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Calibrator::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoCalibrator::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::Calibrator::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoCalibrator::getAllSubscriptionResults() {
+    auto result = libtraci::Calibrator::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoCalibrator::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Calibrator::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoCalibrator::getAllContextSubscriptionResults() {
+    auto result = libtraci::Calibrator::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoCalibrator::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Calibrator::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoCalibrator::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

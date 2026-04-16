@@ -1,4 +1,5 @@
 #include "SumoParkingArea.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/ParkingArea.h>
 #include <libsumo/libtraci.h>
 
@@ -14,8 +15,14 @@ void SumoParkingArea::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("getIDCount" ), &SumoParkingArea::getIDCount);
     godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("getParameter" , "objectID", "param"), &SumoParkingArea::getParameter);
     godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("setParameter" , "objectID", "param", "value"), &SumoParkingArea::setParameter);
+    godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoParkingArea::subscribe);
     godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("unsubscribe" , "objectID"), &SumoParkingArea::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoParkingArea::subscribeContext);
     godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoParkingArea::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("getAllSubscriptionResults" ), &SumoParkingArea::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoParkingArea::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoParkingArea::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoParkingArea::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoParkingArea::subscribeParameterWithKey);
     godot::ClassDB::bind_static_method("SumoParkingArea", godot::D_METHOD("setAcceptedBadges" , "stopID", "badges"), &SumoParkingArea::setAcceptedBadges);
 }
@@ -74,12 +81,40 @@ void SumoParkingArea::setParameter(const godot::String& objectID, const godot::S
     libtraci::ParkingArea::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
 }
 
+void SumoParkingArea::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::ParkingArea::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoParkingArea::unsubscribe(const godot::String& objectID) {
     libtraci::ParkingArea::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoParkingArea::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::ParkingArea::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoParkingArea::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::ParkingArea::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoParkingArea::getAllSubscriptionResults() {
+    auto result = libtraci::ParkingArea::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoParkingArea::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::ParkingArea::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoParkingArea::getAllContextSubscriptionResults() {
+    auto result = libtraci::ParkingArea::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoParkingArea::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::ParkingArea::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoParkingArea::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {

@@ -1,4 +1,5 @@
 #include "SumoPolygon.h"
+#include "../SumoTypeHelper.h"
 #include <libsumo/Polygon.h>
 #include <libsumo/libtraci.h>
 
@@ -10,8 +11,14 @@ void SumoPolygon::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getIDCount" ), &SumoPolygon::getIDCount);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getParameter" , "objectID", "param"), &SumoPolygon::getParameter);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("setParameter" , "objectID", "param", "value"), &SumoPolygon::setParameter);
+    godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("subscribe" , "objectID", "varIDs", "begin", "end", "params"), &SumoPolygon::subscribe);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("unsubscribe" , "objectID"), &SumoPolygon::unsubscribe);
+    godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("subscribeContext" , "objectID", "domain", "dist", "varIDs", "begin", "end", "params"), &SumoPolygon::subscribeContext);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("unsubscribeContext" , "objectID", "domain", "dist"), &SumoPolygon::unsubscribeContext);
+    godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getAllSubscriptionResults" ), &SumoPolygon::getAllSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getSubscriptionResults" , "objectID"), &SumoPolygon::getSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getAllContextSubscriptionResults" ), &SumoPolygon::getAllContextSubscriptionResults);
+    godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoPolygon::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoPolygon::subscribeParameterWithKey);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("setType" , "polygonID", "polygonType"), &SumoPolygon::setType);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("addDynamics" , "polygonID", "trackedObjectID", "timeSpan", "alphaSpan", "looped", "rotate"), &SumoPolygon::addDynamics);
@@ -54,12 +61,40 @@ void SumoPolygon::setParameter(const godot::String& objectID, const godot::Strin
     libtraci::Polygon::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
 }
 
+void SumoPolygon::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Polygon::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoPolygon::unsubscribe(const godot::String& objectID) {
     libtraci::Polygon::unsubscribe(std::string(objectID.utf8().get_data()));
 }
 
+void SumoPolygon::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
+    libtraci::Polygon::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+}
+
 void SumoPolygon::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
     libtraci::Polygon::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+}
+
+godot::Dictionary SumoPolygon::getAllSubscriptionResults() {
+    auto result = libtraci::Polygon::getAllSubscriptionResults();
+    return SumoTypeHelper::to_godot_subscriptions(result);
+}
+
+godot::Dictionary SumoPolygon::getSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Polygon::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot(result);
+}
+
+godot::Dictionary SumoPolygon::getAllContextSubscriptionResults() {
+    auto result = libtraci::Polygon::getAllContextSubscriptionResults();
+    return SumoTypeHelper::to_godot_context_subscriptions(result);
+}
+
+godot::Dictionary SumoPolygon::getContextSubscriptionResults(const godot::String& objectID) {
+    auto result = libtraci::Polygon::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+    return SumoTypeHelper::to_godot_subscriptions(result);
 }
 
 void SumoPolygon::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {
