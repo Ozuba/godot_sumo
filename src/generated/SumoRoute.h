@@ -1,0 +1,25 @@
+#pragma once
+#include <godot_cpp/classes/object.hpp>
+#include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/string.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
+#include <godot_cpp/variant/vector3.hpp>
+#include <godot_cpp/variant/packed_float64_array.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
+
+class SumoRoute : public godot::Object {
+    GDCLASS(SumoRoute, godot::Object);
+protected:
+    static void _bind_methods();
+public:
+    static godot::PackedStringArray getEdges(const godot::String& routeID);
+    static godot::PackedStringArray getIDList();
+    static int getIDCount();
+    static godot::String getParameter(const godot::String& objectID, const godot::String& param);
+    static void setParameter(const godot::String& objectID, const godot::String& param, const godot::String& value);
+    static void unsubscribe(const godot::String& objectID);
+    static void unsubscribeContext(const godot::String& objectID, int domain, double dist);
+    static void subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime);
+    static void add(const godot::String& routeID, const godot::PackedStringArray& edges);
+    static void remove(const godot::String& routeID);
+};

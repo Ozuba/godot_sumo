@@ -1,0 +1,233 @@
+import clang.cindex
+import os
+import glob
+import sys
+
+# Ensure this path is correct for your system
+clang.cindex.Config.set_library_file('/usr/lib/llvm-18/lib/libclang.so.1')
+
+LIBSUMO_DIR = 'sumo/src/libsumo'
+OUTPUT_DIR = 'src/generated'
+
+HEADERS_TO_PARSE = [
+    "Edge.h", "GUI.h", "InductionLoop.h", "Junction.h", "LaneArea.h", "Lane.h", 
+    "MultiEntryExit.h", "POI.h", "Polygon.h", "Route.h", "Simulation.h", 
+    "TrafficLight.h", "VehicleType.h", "Vehicle.h", "Person.h", "Calibrator.h", 
+    "BusStop.h", "ParkingArea.h", "ChargingStation.h", "OverheadWire.h", 
+    "Rerouter.h", "MeanData.h", "VariableSpeedSign.h", "RouteProbe.h"
+]
+
+def to_godot_type(cpp_type):
+    # Base stripping
+    base_type = cpp_type.replace('const ', '').replace('&', '').strip()
+    
+    if base_type == 'std::string':
+        return 'godot::String'
+    if base_type == 'std::vector<std::string>':
+        return 'godot::PackedStringArray'
+    if base_type in ['double', 'float']:
+        return 'double'
+    if base_type in ['int', 'unsigned int', 'long', 'short']:
+        return 'int'
+    if base_type == 'bool':
+        return 'bool'
+    if base_type == 'libsumo::TraCIPosition':
+        return 'godot::Vector3' # Mapping to 3D by default
+    if base_type == 'std::vector<double>':
+        return 'godot::PackedFloat64Array'
+    if base_type == 'std::vector<int>':
+        return 'godot::PackedInt32Array'
+    
+    # Generic unhandled for now
+    return None
+
+def type_conversion_to_godot(cpp_type, var_name):
+    # Returns code converting cpp type to godot type
+    g_type = to_godot_type(cpp_type)
+    base_type = cpp_type.replace('const ', '').replace('&', '').strip()
+    
+    if g_type == 'godot::String':
+        return f"godot::String({var_name}.c_str())"
+    if g_type == 'godot::PackedStringArray':
+        return f"[&]() {{ godot::PackedStringArray gd_arr; for(const auto& v : {var_name}) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }}()"
+    if g_type == 'godot::Vector3':
+        return f"godot::Vector3({var_name}.x, {var_name}.y, {var_name}.z)"
+    if g_type in ['godot::PackedFloat64Array', 'godot::PackedInt32Array']:
+        return f"[&]() {{ {g_type} gd_arr; for(const auto& v : {var_name}) gd_arr.push_back(v); return gd_arr; }}()"
+    
+    return var_name # direct cast (int, double, bool)
+
+
+def type_conversion_to_cpp(cpp_type, var_name):
+    base_type = cpp_type.replace('const ', '').replace('&', '').strip()
+    g_type = to_godot_type(cpp_type)
+    
+    if base_type == 'std::string':
+        return f"std::string({var_name}.utf8().get_data())"
+    if base_type == 'std::vector<std::string>':
+        return f"[&]() {{ std::vector<std::string> c_arr; for(int i=0; i<{var_name}.size(); ++i) c_arr.push_back(std::string({var_name}[i].utf8().get_data())); return c_arr; }}()"
+    if base_type == 'libsumo::TraCIPosition':
+        return f"libsumo::TraCIPosition({var_name}.x, {var_name}.y, {var_name}.z)"
+    if base_type in ['std::vector<double>', 'std::vector<int>']:
+        c_type = "double" if "double" in base_type else "int"
+        return f"[&]() {{ std::vector<{c_type}> c_arr; for(int i=0; i<{var_name}.size(); ++i) c_arr.push_back({var_name}[i]); return c_arr; }}()"
+    
+    return var_name
+
+def parse_header(header_name):
+    file_path = os.path.join(LIBSUMO_DIR, header_name)
+    if not os.path.exists(file_path):
+        return None
+    
+    index = clang.cindex.Index.create()
+    tu = index.parse(file_path, args=[
+        '-std=c++17', 
+        '-x', 'c++', 
+        f'-I{LIBSUMO_DIR}',
+        '-I/usr/lib/llvm-18/lib/clang/18/include',
+        '-DLIBSUMO_NAMESPACE=libsumo',
+        '-DLIBTRACI'
+    ])
+    
+    if tu.diagnostics:
+        for diag in tu.diagnostics:
+            print(f"Diag for {header_name}: {diag.severity} - {diag.spelling}")
+    
+    classes = {}
+    
+    def find_classes(node):
+        if node.kind in [clang.cindex.CursorKind.CLASS_DECL, clang.cindex.CursorKind.STRUCT_DECL]:
+            if node.is_definition():
+                classes[node.spelling] = []
+                for member in node.get_children():
+                    if member.kind == clang.cindex.CursorKind.CXX_METHOD and member.is_static_method() and member.access_specifier == clang.cindex.AccessSpecifier.PUBLIC:
+                        # Extract basic info
+                        ret_type = member.result_type.spelling
+                        method_name = member.spelling
+                        params = []
+                        valid = True
+                        
+                        g_ret_type = to_godot_type(ret_type)
+                        if g_ret_type is None and ret_type != 'void':
+                            valid = False # Unhandled return type
+                            
+                        for arg in member.get_arguments():
+                            g_arg_type = to_godot_type(arg.type.spelling)
+                            if g_arg_type is None:
+                                valid = False
+                            params.append({
+                                'cpp_type': arg.type.spelling,
+                                'g_type': g_arg_type,
+                                'name': arg.spelling if arg.spelling else f"arg{len(params)}"
+                            })
+                        
+                        name_count = sum(1 for existing in classes[node.spelling] if existing['name'].startswith(method_name))
+                        unique_method_name = method_name
+                        if name_count > 0:
+                            unique_method_name = f"{method_name}_{name_count}"
+                            
+                        if valid:
+                            classes[node.spelling].append({
+                                'name': unique_method_name,
+                                'cpp_name': method_name,
+                                'ret_type': ret_type,
+                                'g_ret_type': g_ret_type,
+                                'params': params
+                            })
+        elif node.kind == clang.cindex.CursorKind.NAMESPACE:
+            for child in node.get_children():
+                find_classes(child)
+                
+    for child in tu.cursor.get_children():
+        find_classes(child)
+    
+    # We only care about the class matching the header name in most cases
+    target_class = header_name.replace('.h', '')
+    print(f"Header: {header_name}, Target: {target_class}, Found classes: {list(classes.keys())}")
+    if target_class in classes:
+        return target_class, classes[target_class]
+    return None, None
+
+def generate_class(class_name, methods):
+    print(f"Generating wrapper for {class_name} with {len(methods)} methods")
+    
+    godot_class_name = f"Sumo{class_name}"
+    
+    # Generate Header
+    h_content = f"""#pragma once
+#include <godot_cpp/classes/object.hpp>
+#include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/string.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
+#include <godot_cpp/variant/vector3.hpp>
+#include <godot_cpp/variant/packed_float64_array.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
+
+class {godot_class_name} : public godot::Object {{
+    GDCLASS({godot_class_name}, godot::Object);
+protected:
+    static void _bind_methods();
+public:
+"""
+    for m in methods:
+        p_str = ", ".join([f"const {p['g_type']}& {p['name']}" if 'String' in p['g_type'] or 'Array' in p['g_type'] else f"{p['g_type']} {p['name']}" for p in m['params']])
+        ret = m['g_ret_type'] if m['g_ret_type'] else 'void'
+        h_content += f"    static {ret} {m['name']}({p_str});\n"
+        
+    h_content += "};\n"
+    
+    with open(os.path.join(OUTPUT_DIR, f"{godot_class_name}.h"), 'w') as f:
+        f.write(h_content)
+        
+    # Generate CPP
+    cpp_content = f"""#include "{godot_class_name}.h"
+#include <libsumo/{class_name}.h>
+#include <libsumo/libtraci.h>
+
+void {godot_class_name}::_bind_methods() {{
+"""
+    for m in methods:
+        cpp_content += f"    godot::ClassDB::bind_static_method(\"{godot_class_name}\", godot::D_METHOD(\"{m['name']}\" "
+        for p in m['params']:
+            cpp_content += f", \"{p['name']}\""
+        cpp_content += f"), &{godot_class_name}::{m['name']});\n"
+        
+    cpp_content += "}\n\n"
+    
+    for m in methods:
+        p_str = ", ".join([f"const {p['g_type']}& {p['name']}" if 'String' in p['g_type'] or 'Array' in p['g_type'] else f"{p['g_type']} {p['name']}" for p in m['params']])
+        ret = m['g_ret_type'] if m['g_ret_type'] else 'void'
+        cpp_content += f"{ret} {godot_class_name}::{m['name']}({p_str}) {{\n"
+        
+        call_args = ", ".join([type_conversion_to_cpp(p['cpp_type'], p['name']) for p in m['params']])
+        
+        if m['ret_type'] == 'void':
+            cpp_content += f"    libtraci::{class_name}::{m['cpp_name']}({call_args});\n"
+        else:
+            cpp_content += f"    auto result = libtraci::{class_name}::{m['cpp_name']}({call_args});\n"
+            cpp_content += f"    return {type_conversion_to_godot(m['ret_type'], 'result')};\n"
+            
+        cpp_content += "}\n\n"
+        
+    with open(os.path.join(OUTPUT_DIR, f"{godot_class_name}.cpp"), 'w') as f:
+        f.write(cpp_content)
+        
+    return godot_class_name
+
+if __name__ == '__main__':
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    generated_classes = []
+    for h in HEADERS_TO_PARSE:
+        cls, methods = parse_header(h)
+        if cls and methods:
+            g_cls = generate_class(cls, methods)
+            generated_classes.append(g_cls)
+            
+    # Generate register_types.cpp inclusion snippet
+    with open(os.path.join(OUTPUT_DIR, "generated_includes.h"), 'w') as f:
+        for c in generated_classes:
+            f.write(f'#include "generated/{c}.h"\n')
+            
+    with open(os.path.join(OUTPUT_DIR, "generated_registers.inl"), 'w') as f:
+        for c in generated_classes:
+            f.write(f'godot::ClassDB::register_class<{c}>();\n')
