@@ -64,6 +64,7 @@ public:
     static godot::Vector3 convertGeo(double x, double y, bool fromGeo);
     static double getDistance2D(double x1, double y1, double x2, double y2, bool isGeo, bool isDriving);
     static double getDistanceRoad(const godot::String& edgeID1, double pos1, const godot::String& edgeID2, double pos2, bool isDriving);
+    static godot::Dictionary findRoute(const godot::String& fromEdge, const godot::String& toEdge, const godot::String& vType, double depart, int routingMode, double departPos, double arrivalPos);
     static godot::String getParameter(const godot::String& objectID, const godot::String& key);
     static void setParameter(const godot::String& objectID, const godot::String& key, const godot::String& value);
     static void setScale(double value);

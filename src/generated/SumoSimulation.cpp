@@ -56,6 +56,7 @@ void SumoSimulation::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("convertGeo" , "x", "y", "fromGeo"), &SumoSimulation::convertGeo);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getDistance2D" , "x1", "y1", "x2", "y2", "isGeo", "isDriving"), &SumoSimulation::getDistance2D);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getDistanceRoad" , "edgeID1", "pos1", "edgeID2", "pos2", "isDriving"), &SumoSimulation::getDistanceRoad);
+    godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("findRoute" , "fromEdge", "toEdge", "vType", "depart", "routingMode", "departPos", "arrivalPos"), &SumoSimulation::findRoute);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getParameter" , "objectID", "key"), &SumoSimulation::getParameter);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("setParameter" , "objectID", "key", "value"), &SumoSimulation::setParameter);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("setScale" , "value"), &SumoSimulation::setScale);
@@ -77,335 +78,1070 @@ void SumoSimulation::_bind_methods() {
 }
 
 bool SumoSimulation::isLibsumo() {
-    auto result = libtraci::Simulation::isLibsumo();
-    return result;
+    try {
+        auto result = libtraci::Simulation::isLibsumo();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::isLibsumo: ", e.what());
+        return false;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::isLibsumo: ", e.what());
+        return false;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::isLibsumo: ", e.what());
+        return false;
+    }
 }
 
 void SumoSimulation::switchConnection(const godot::String& label) {
-    libtraci::Simulation::switchConnection(std::string(label.utf8().get_data()));
+    try {
+        libtraci::Simulation::switchConnection(std::string(label.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::switchConnection: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::switchConnection: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::switchConnection: ", e.what());
+    }
 }
 
 godot::String SumoSimulation::getLabel() {
-    auto result = libtraci::Simulation::getLabel();
-    return godot::String(result.c_str());
+    try {
+        auto result = libtraci::Simulation::getLabel();
+        return godot::String(result.c_str());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getLabel: ", e.what());
+        return godot::String();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getLabel: ", e.what());
+        return godot::String();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getLabel: ", e.what());
+        return godot::String();
+    }
 }
 
 void SumoSimulation::setOrder(int order) {
-    libtraci::Simulation::setOrder(order);
+    try {
+        libtraci::Simulation::setOrder(order);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::setOrder: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::setOrder: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::setOrder: ", e.what());
+    }
 }
 
 void SumoSimulation::load(const godot::PackedStringArray& args) {
-    libtraci::Simulation::load([&]() { std::vector<std::string> c_arr; for(int i=0; i<args.size(); ++i) c_arr.push_back(std::string(args[i].utf8().get_data())); return c_arr; }());
+    try {
+        libtraci::Simulation::load([&]() { std::vector<std::string> c_arr; for(int i=0; i<args.size(); ++i) c_arr.push_back(std::string(args[i].utf8().get_data())); return c_arr; }());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::load: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::load: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::load: ", e.what());
+    }
 }
 
 bool SumoSimulation::hasGUI() {
-    auto result = libtraci::Simulation::hasGUI();
-    return result;
+    try {
+        auto result = libtraci::Simulation::hasGUI();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::hasGUI: ", e.what());
+        return false;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::hasGUI: ", e.what());
+        return false;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::hasGUI: ", e.what());
+        return false;
+    }
 }
 
 bool SumoSimulation::isLoaded() {
-    auto result = libtraci::Simulation::isLoaded();
-    return result;
+    try {
+        auto result = libtraci::Simulation::isLoaded();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::isLoaded: ", e.what());
+        return false;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::isLoaded: ", e.what());
+        return false;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::isLoaded: ", e.what());
+        return false;
+    }
 }
 
 void SumoSimulation::step(double time) {
-    libtraci::Simulation::step(time);
+    try {
+        libtraci::Simulation::step(time);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::step: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::step: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::step: ", e.what());
+    }
 }
 
 void SumoSimulation::executeMove() {
-    libtraci::Simulation::executeMove();
+    try {
+        libtraci::Simulation::executeMove();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::executeMove: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::executeMove: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::executeMove: ", e.what());
+    }
 }
 
 void SumoSimulation::close(const godot::String& reason) {
-    libtraci::Simulation::close(std::string(reason.utf8().get_data()));
+    try {
+        libtraci::Simulation::close(std::string(reason.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::close: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::close: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::close: ", e.what());
+    }
 }
 
 godot::String SumoSimulation::getOption(const godot::String& option) {
-    auto result = libtraci::Simulation::getOption(std::string(option.utf8().get_data()));
-    return godot::String(result.c_str());
+    try {
+        auto result = libtraci::Simulation::getOption(std::string(option.utf8().get_data()));
+        return godot::String(result.c_str());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getOption: ", e.what());
+        return godot::String();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getOption: ", e.what());
+        return godot::String();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getOption: ", e.what());
+        return godot::String();
+    }
 }
 
 int SumoSimulation::getCurrentTime() {
-    auto result = libtraci::Simulation::getCurrentTime();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getCurrentTime();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getCurrentTime: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getCurrentTime: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getCurrentTime: ", e.what());
+        return 0;
+    }
 }
 
 double SumoSimulation::getTime() {
-    auto result = libtraci::Simulation::getTime();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getTime();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getTime: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getTime: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getTime: ", e.what());
+        return 0.0;
+    }
 }
 
 double SumoSimulation::getEndTime() {
-    auto result = libtraci::Simulation::getEndTime();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getEndTime();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getEndTime: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getEndTime: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getEndTime: ", e.what());
+        return 0.0;
+    }
 }
 
 int SumoSimulation::getLoadedNumber() {
-    auto result = libtraci::Simulation::getLoadedNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getLoadedNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getLoadedNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getLoadedNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getLoadedNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getLoadedIDList() {
-    auto result = libtraci::Simulation::getLoadedIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getLoadedIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getLoadedIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getLoadedIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getLoadedIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getDepartedNumber() {
-    auto result = libtraci::Simulation::getDepartedNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getDepartedNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getDepartedNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getDepartedNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getDepartedNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getDepartedIDList() {
-    auto result = libtraci::Simulation::getDepartedIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getDepartedIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getDepartedIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getDepartedIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getDepartedIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getArrivedNumber() {
-    auto result = libtraci::Simulation::getArrivedNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getArrivedNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getArrivedNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getArrivedNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getArrivedNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getArrivedIDList() {
-    auto result = libtraci::Simulation::getArrivedIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getArrivedIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getArrivedIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getArrivedIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getArrivedIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getParkingStartingVehiclesNumber() {
-    auto result = libtraci::Simulation::getParkingStartingVehiclesNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getParkingStartingVehiclesNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getParkingStartingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getParkingStartingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getParkingStartingVehiclesNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getParkingStartingVehiclesIDList() {
-    auto result = libtraci::Simulation::getParkingStartingVehiclesIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getParkingStartingVehiclesIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getParkingStartingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getParkingStartingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getParkingStartingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getParkingEndingVehiclesNumber() {
-    auto result = libtraci::Simulation::getParkingEndingVehiclesNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getParkingEndingVehiclesNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getParkingEndingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getParkingEndingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getParkingEndingVehiclesNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getParkingEndingVehiclesIDList() {
-    auto result = libtraci::Simulation::getParkingEndingVehiclesIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getParkingEndingVehiclesIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getParkingEndingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getParkingEndingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getParkingEndingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getStopStartingVehiclesNumber() {
-    auto result = libtraci::Simulation::getStopStartingVehiclesNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getStopStartingVehiclesNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getStopStartingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getStopStartingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getStopStartingVehiclesNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getStopStartingVehiclesIDList() {
-    auto result = libtraci::Simulation::getStopStartingVehiclesIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getStopStartingVehiclesIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getStopStartingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getStopStartingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getStopStartingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getStopEndingVehiclesNumber() {
-    auto result = libtraci::Simulation::getStopEndingVehiclesNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getStopEndingVehiclesNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getStopEndingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getStopEndingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getStopEndingVehiclesNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getStopEndingVehiclesIDList() {
-    auto result = libtraci::Simulation::getStopEndingVehiclesIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getStopEndingVehiclesIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getStopEndingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getStopEndingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getStopEndingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getCollidingVehiclesNumber() {
-    auto result = libtraci::Simulation::getCollidingVehiclesNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getCollidingVehiclesNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getCollidingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getCollidingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getCollidingVehiclesNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getCollidingVehiclesIDList() {
-    auto result = libtraci::Simulation::getCollidingVehiclesIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getCollidingVehiclesIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getCollidingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getCollidingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getCollidingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getEmergencyStoppingVehiclesNumber() {
-    auto result = libtraci::Simulation::getEmergencyStoppingVehiclesNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getEmergencyStoppingVehiclesNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getEmergencyStoppingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getEmergencyStoppingVehiclesNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getEmergencyStoppingVehiclesNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getEmergencyStoppingVehiclesIDList() {
-    auto result = libtraci::Simulation::getEmergencyStoppingVehiclesIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getEmergencyStoppingVehiclesIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getEmergencyStoppingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getEmergencyStoppingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getEmergencyStoppingVehiclesIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getStartingTeleportNumber() {
-    auto result = libtraci::Simulation::getStartingTeleportNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getStartingTeleportNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getStartingTeleportNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getStartingTeleportNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getStartingTeleportNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getStartingTeleportIDList() {
-    auto result = libtraci::Simulation::getStartingTeleportIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getStartingTeleportIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getStartingTeleportIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getStartingTeleportIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getStartingTeleportIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getEndingTeleportNumber() {
-    auto result = libtraci::Simulation::getEndingTeleportNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getEndingTeleportNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getEndingTeleportNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getEndingTeleportNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getEndingTeleportNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getEndingTeleportIDList() {
-    auto result = libtraci::Simulation::getEndingTeleportIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getEndingTeleportIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getEndingTeleportIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getEndingTeleportIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getEndingTeleportIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getDepartedPersonNumber() {
-    auto result = libtraci::Simulation::getDepartedPersonNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getDepartedPersonNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getDepartedPersonNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getDepartedPersonNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getDepartedPersonNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getDepartedPersonIDList() {
-    auto result = libtraci::Simulation::getDepartedPersonIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getDepartedPersonIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getDepartedPersonIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getDepartedPersonIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getDepartedPersonIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getArrivedPersonNumber() {
-    auto result = libtraci::Simulation::getArrivedPersonNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getArrivedPersonNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getArrivedPersonNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getArrivedPersonNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getArrivedPersonNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getArrivedPersonIDList() {
-    auto result = libtraci::Simulation::getArrivedPersonIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getArrivedPersonIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getArrivedPersonIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getArrivedPersonIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getArrivedPersonIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getBusStopIDList() {
-    auto result = libtraci::Simulation::getBusStopIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getBusStopIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getBusStopIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getBusStopIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getBusStopIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoSimulation::getBusStopWaiting(const godot::String& stopID) {
-    auto result = libtraci::Simulation::getBusStopWaiting(std::string(stopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::Simulation::getBusStopWaiting(std::string(stopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getBusStopWaiting: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getBusStopWaiting: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getBusStopWaiting: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getBusStopWaitingIDList(const godot::String& stopID) {
-    auto result = libtraci::Simulation::getBusStopWaitingIDList(std::string(stopID.utf8().get_data()));
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getBusStopWaitingIDList(std::string(stopID.utf8().get_data()));
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getBusStopWaitingIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getBusStopWaitingIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getBusStopWaitingIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 godot::PackedStringArray SumoSimulation::getPendingVehicles() {
-    auto result = libtraci::Simulation::getPendingVehicles();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Simulation::getPendingVehicles();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getPendingVehicles: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getPendingVehicles: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getPendingVehicles: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 double SumoSimulation::getScale() {
-    auto result = libtraci::Simulation::getScale();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getScale();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getScale: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getScale: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getScale: ", e.what());
+        return 0.0;
+    }
 }
 
 double SumoSimulation::getDeltaT() {
-    auto result = libtraci::Simulation::getDeltaT();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getDeltaT();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getDeltaT: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getDeltaT: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getDeltaT: ", e.what());
+        return 0.0;
+    }
 }
 
 int SumoSimulation::getMinExpectedNumber() {
-    auto result = libtraci::Simulation::getMinExpectedNumber();
-    return result;
+    try {
+        auto result = libtraci::Simulation::getMinExpectedNumber();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getMinExpectedNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getMinExpectedNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getMinExpectedNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::Vector3 SumoSimulation::convert2D(const godot::String& edgeID, double pos, int laneIndex, bool toGeo) {
-    auto result = libtraci::Simulation::convert2D(std::string(edgeID.utf8().get_data()), pos, laneIndex, toGeo);
-    return godot::Vector3(result.x, result.y, result.z);
+    try {
+        auto result = libtraci::Simulation::convert2D(std::string(edgeID.utf8().get_data()), pos, laneIndex, toGeo);
+        return godot::Vector3(result.x, result.y, result.z);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::convert2D: ", e.what());
+        return godot::Vector3(0, 0, 0);
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::convert2D: ", e.what());
+        return godot::Vector3(0, 0, 0);
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::convert2D: ", e.what());
+        return godot::Vector3(0, 0, 0);
+    }
 }
 
 godot::Vector3 SumoSimulation::convert3D(const godot::String& edgeID, double pos, int laneIndex, bool toGeo) {
-    auto result = libtraci::Simulation::convert3D(std::string(edgeID.utf8().get_data()), pos, laneIndex, toGeo);
-    return godot::Vector3(result.x, result.y, result.z);
+    try {
+        auto result = libtraci::Simulation::convert3D(std::string(edgeID.utf8().get_data()), pos, laneIndex, toGeo);
+        return godot::Vector3(result.x, result.y, result.z);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::convert3D: ", e.what());
+        return godot::Vector3(0, 0, 0);
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::convert3D: ", e.what());
+        return godot::Vector3(0, 0, 0);
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::convert3D: ", e.what());
+        return godot::Vector3(0, 0, 0);
+    }
 }
 
 godot::Vector3 SumoSimulation::convertGeo(double x, double y, bool fromGeo) {
-    auto result = libtraci::Simulation::convertGeo(x, y, fromGeo);
-    return godot::Vector3(result.x, result.y, result.z);
+    try {
+        auto result = libtraci::Simulation::convertGeo(x, y, fromGeo);
+        return godot::Vector3(result.x, result.y, result.z);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::convertGeo: ", e.what());
+        return godot::Vector3(0, 0, 0);
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::convertGeo: ", e.what());
+        return godot::Vector3(0, 0, 0);
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::convertGeo: ", e.what());
+        return godot::Vector3(0, 0, 0);
+    }
 }
 
 double SumoSimulation::getDistance2D(double x1, double y1, double x2, double y2, bool isGeo, bool isDriving) {
-    auto result = libtraci::Simulation::getDistance2D(x1, y1, x2, y2, isGeo, isDriving);
-    return result;
+    try {
+        auto result = libtraci::Simulation::getDistance2D(x1, y1, x2, y2, isGeo, isDriving);
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getDistance2D: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getDistance2D: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getDistance2D: ", e.what());
+        return 0.0;
+    }
 }
 
 double SumoSimulation::getDistanceRoad(const godot::String& edgeID1, double pos1, const godot::String& edgeID2, double pos2, bool isDriving) {
-    auto result = libtraci::Simulation::getDistanceRoad(std::string(edgeID1.utf8().get_data()), pos1, std::string(edgeID2.utf8().get_data()), pos2, isDriving);
-    return result;
+    try {
+        auto result = libtraci::Simulation::getDistanceRoad(std::string(edgeID1.utf8().get_data()), pos1, std::string(edgeID2.utf8().get_data()), pos2, isDriving);
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getDistanceRoad: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getDistanceRoad: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getDistanceRoad: ", e.what());
+        return 0.0;
+    }
+}
+
+godot::Dictionary SumoSimulation::findRoute(const godot::String& fromEdge, const godot::String& toEdge, const godot::String& vType, double depart, int routingMode, double departPos, double arrivalPos) {
+    try {
+        auto result = libtraci::Simulation::findRoute(std::string(fromEdge.utf8().get_data()), std::string(toEdge.utf8().get_data()), std::string(vType.utf8().get_data()), depart, routingMode, departPos, arrivalPos);
+        return SumoTypeHelper::to_godot(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::findRoute: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::findRoute: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::findRoute: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::String SumoSimulation::getParameter(const godot::String& objectID, const godot::String& key) {
-    auto result = libtraci::Simulation::getParameter(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()));
-    return godot::String(result.c_str());
+    try {
+        auto result = libtraci::Simulation::getParameter(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()));
+        return godot::String(result.c_str());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getParameter: ", e.what());
+        return godot::String();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getParameter: ", e.what());
+        return godot::String();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getParameter: ", e.what());
+        return godot::String();
+    }
 }
 
 void SumoSimulation::setParameter(const godot::String& objectID, const godot::String& key, const godot::String& value) {
-    libtraci::Simulation::setParameter(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), std::string(value.utf8().get_data()));
+    try {
+        libtraci::Simulation::setParameter(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), std::string(value.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::setParameter: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::setParameter: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::setParameter: ", e.what());
+    }
 }
 
 void SumoSimulation::setScale(double value) {
-    libtraci::Simulation::setScale(value);
+    try {
+        libtraci::Simulation::setScale(value);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::setScale: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::setScale: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::setScale: ", e.what());
+    }
 }
 
 void SumoSimulation::clearPending(const godot::String& routeID) {
-    libtraci::Simulation::clearPending(std::string(routeID.utf8().get_data()));
+    try {
+        libtraci::Simulation::clearPending(std::string(routeID.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::clearPending: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::clearPending: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::clearPending: ", e.what());
+    }
 }
 
 void SumoSimulation::saveState(const godot::String& fileName) {
-    libtraci::Simulation::saveState(std::string(fileName.utf8().get_data()));
+    try {
+        libtraci::Simulation::saveState(std::string(fileName.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::saveState: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::saveState: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::saveState: ", e.what());
+    }
 }
 
 double SumoSimulation::loadState(const godot::String& fileName) {
-    auto result = libtraci::Simulation::loadState(std::string(fileName.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::Simulation::loadState(std::string(fileName.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::loadState: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::loadState: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::loadState: ", e.what());
+        return 0.0;
+    }
 }
 
 void SumoSimulation::writeMessage(const godot::String& msg) {
-    libtraci::Simulation::writeMessage(std::string(msg.utf8().get_data()));
+    try {
+        libtraci::Simulation::writeMessage(std::string(msg.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::writeMessage: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::writeMessage: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::writeMessage: ", e.what());
+    }
 }
 
 void SumoSimulation::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
-    libtraci::Simulation::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    try {
+        libtraci::Simulation::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::subscribe: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::subscribe: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::subscribe: ", e.what());
+    }
 }
 
 void SumoSimulation::unsubscribe(const godot::String& objectID) {
-    libtraci::Simulation::unsubscribe(std::string(objectID.utf8().get_data()));
+    try {
+        libtraci::Simulation::unsubscribe(std::string(objectID.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::unsubscribe: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::unsubscribe: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::unsubscribe: ", e.what());
+    }
 }
 
 void SumoSimulation::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
-    libtraci::Simulation::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    try {
+        libtraci::Simulation::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::subscribeContext: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::subscribeContext: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::subscribeContext: ", e.what());
+    }
 }
 
 void SumoSimulation::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
-    libtraci::Simulation::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+    try {
+        libtraci::Simulation::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::unsubscribeContext: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::unsubscribeContext: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::unsubscribeContext: ", e.what());
+    }
 }
 
 godot::Dictionary SumoSimulation::getAllSubscriptionResults() {
-    auto result = libtraci::Simulation::getAllSubscriptionResults();
-    return SumoTypeHelper::to_godot_subscriptions(result);
+    try {
+        auto result = libtraci::Simulation::getAllSubscriptionResults();
+        return SumoTypeHelper::to_godot_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoSimulation::getSubscriptionResults(const godot::String& objectID) {
-    auto result = libtraci::Simulation::getSubscriptionResults(std::string(objectID.utf8().get_data()));
-    return SumoTypeHelper::to_godot(result);
+    try {
+        auto result = libtraci::Simulation::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+        return SumoTypeHelper::to_godot(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoSimulation::getAllContextSubscriptionResults() {
-    auto result = libtraci::Simulation::getAllContextSubscriptionResults();
-    return SumoTypeHelper::to_godot_context_subscriptions(result);
+    try {
+        auto result = libtraci::Simulation::getAllContextSubscriptionResults();
+        return SumoTypeHelper::to_godot_context_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoSimulation::getContextSubscriptionResults(const godot::String& objectID) {
-    auto result = libtraci::Simulation::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
-    return SumoTypeHelper::to_godot_subscriptions(result);
+    try {
+        auto result = libtraci::Simulation::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+        return SumoTypeHelper::to_godot_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 void SumoSimulation::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {
-    libtraci::Simulation::subscribeParameterWithKey(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), beginTime, endTime);
+    try {
+        libtraci::Simulation::subscribeParameterWithKey(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), beginTime, endTime);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::subscribeParameterWithKey: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::subscribeParameterWithKey: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::subscribeParameterWithKey: ", e.what());
+    }
 }
 
 void SumoSimulation::subscribe_3(const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary parameters) {
-    libtraci::Simulation::subscribe([&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    try {
+        libtraci::Simulation::subscribe([&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::subscribe: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::subscribe: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::subscribe: ", e.what());
+    }
 }
 
 godot::Dictionary SumoSimulation::getSubscriptionResults_1() {
-    auto result = libtraci::Simulation::getSubscriptionResults();
-    return SumoTypeHelper::to_godot(result);
+    try {
+        auto result = libtraci::Simulation::getSubscriptionResults();
+        return SumoTypeHelper::to_godot(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 

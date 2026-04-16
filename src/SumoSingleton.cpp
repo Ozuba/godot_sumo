@@ -24,6 +24,8 @@ void SumoSingleton::_bind_methods() {
     godot::ClassDB::bind_method(godot::D_METHOD("start", "cmd"), &SumoSingleton::start);
     godot::ClassDB::bind_method(godot::D_METHOD("step"), &SumoSingleton::step);
     godot::ClassDB::bind_method(godot::D_METHOD("close"), &SumoSingleton::close);
+    
+    ADD_SIGNAL(godot::MethodInfo("step_completed"));
 }
 
 void SumoSingleton::start(const godot::Array& cmd) {
@@ -37,6 +39,7 @@ void SumoSingleton::start(const godot::Array& cmd) {
 
 void SumoSingleton::step() {
     libtraci::Simulation::step();
+    emit_signal("step_completed");
 }
 
 void SumoSingleton::close() {

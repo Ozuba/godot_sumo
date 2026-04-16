@@ -20,61 +20,186 @@ void SumoMeanData::_bind_methods() {
 }
 
 godot::PackedStringArray SumoMeanData::getIDList() {
-    auto result = libtraci::MeanData::getIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::MeanData::getIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::getIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::getIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::getIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoMeanData::getIDCount() {
-    auto result = libtraci::MeanData::getIDCount();
-    return result;
+    try {
+        auto result = libtraci::MeanData::getIDCount();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::getIDCount: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::getIDCount: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::getIDCount: ", e.what());
+        return 0;
+    }
 }
 
 godot::String SumoMeanData::getParameter(const godot::String& objectID, const godot::String& param) {
-    auto result = libtraci::MeanData::getParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()));
-    return godot::String(result.c_str());
+    try {
+        auto result = libtraci::MeanData::getParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()));
+        return godot::String(result.c_str());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::getParameter: ", e.what());
+        return godot::String();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::getParameter: ", e.what());
+        return godot::String();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::getParameter: ", e.what());
+        return godot::String();
+    }
 }
 
 void SumoMeanData::setParameter(const godot::String& objectID, const godot::String& param, const godot::String& value) {
-    libtraci::MeanData::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
+    try {
+        libtraci::MeanData::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::setParameter: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::setParameter: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::setParameter: ", e.what());
+    }
 }
 
 void SumoMeanData::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
-    libtraci::MeanData::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    try {
+        libtraci::MeanData::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::subscribe: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::subscribe: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::subscribe: ", e.what());
+    }
 }
 
 void SumoMeanData::unsubscribe(const godot::String& objectID) {
-    libtraci::MeanData::unsubscribe(std::string(objectID.utf8().get_data()));
+    try {
+        libtraci::MeanData::unsubscribe(std::string(objectID.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::unsubscribe: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::unsubscribe: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::unsubscribe: ", e.what());
+    }
 }
 
 void SumoMeanData::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
-    libtraci::MeanData::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    try {
+        libtraci::MeanData::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::subscribeContext: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::subscribeContext: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::subscribeContext: ", e.what());
+    }
 }
 
 void SumoMeanData::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
-    libtraci::MeanData::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+    try {
+        libtraci::MeanData::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::unsubscribeContext: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::unsubscribeContext: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::unsubscribeContext: ", e.what());
+    }
 }
 
 godot::Dictionary SumoMeanData::getAllSubscriptionResults() {
-    auto result = libtraci::MeanData::getAllSubscriptionResults();
-    return SumoTypeHelper::to_godot_subscriptions(result);
+    try {
+        auto result = libtraci::MeanData::getAllSubscriptionResults();
+        return SumoTypeHelper::to_godot_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoMeanData::getSubscriptionResults(const godot::String& objectID) {
-    auto result = libtraci::MeanData::getSubscriptionResults(std::string(objectID.utf8().get_data()));
-    return SumoTypeHelper::to_godot(result);
+    try {
+        auto result = libtraci::MeanData::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+        return SumoTypeHelper::to_godot(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoMeanData::getAllContextSubscriptionResults() {
-    auto result = libtraci::MeanData::getAllContextSubscriptionResults();
-    return SumoTypeHelper::to_godot_context_subscriptions(result);
+    try {
+        auto result = libtraci::MeanData::getAllContextSubscriptionResults();
+        return SumoTypeHelper::to_godot_context_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoMeanData::getContextSubscriptionResults(const godot::String& objectID) {
-    auto result = libtraci::MeanData::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
-    return SumoTypeHelper::to_godot_subscriptions(result);
+    try {
+        auto result = libtraci::MeanData::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+        return SumoTypeHelper::to_godot_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 void SumoMeanData::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {
-    libtraci::MeanData::subscribeParameterWithKey(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), beginTime, endTime);
+    try {
+        libtraci::MeanData::subscribeParameterWithKey(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), beginTime, endTime);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoMeanData::subscribeParameterWithKey: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoMeanData::subscribeParameterWithKey: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoMeanData::subscribeParameterWithKey: ", e.what());
+    }
 }
 

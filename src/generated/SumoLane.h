@@ -20,6 +20,7 @@ public:
     static godot::PackedStringArray getAllowed(const godot::String& laneID);
     static godot::PackedStringArray getDisallowed(const godot::String& laneID);
     static godot::PackedStringArray getChangePermissions(const godot::String& laneID, int direction);
+    static godot::Array getLinks(const godot::String& laneID);
     static double getWidth(const godot::String& laneID);
     static double getCO2Emission(const godot::String& laneID);
     static double getCOEmission(const godot::String& laneID);

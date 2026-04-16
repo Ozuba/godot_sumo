@@ -37,145 +37,454 @@ void SumoInductionLoop::_bind_methods() {
 }
 
 double SumoInductionLoop::getPosition(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getPosition(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getPosition(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getPosition: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getPosition: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getPosition: ", e.what());
+        return 0.0;
+    }
 }
 
 godot::String SumoInductionLoop::getLaneID(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getLaneID(std::string(loopID.utf8().get_data()));
-    return godot::String(result.c_str());
+    try {
+        auto result = libtraci::InductionLoop::getLaneID(std::string(loopID.utf8().get_data()));
+        return godot::String(result.c_str());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getLaneID: ", e.what());
+        return godot::String();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getLaneID: ", e.what());
+        return godot::String();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getLaneID: ", e.what());
+        return godot::String();
+    }
 }
 
 int SumoInductionLoop::getLastStepVehicleNumber(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getLastStepVehicleNumber(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getLastStepVehicleNumber(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getLastStepVehicleNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getLastStepVehicleNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getLastStepVehicleNumber: ", e.what());
+        return 0;
+    }
 }
 
 double SumoInductionLoop::getLastStepMeanSpeed(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getLastStepMeanSpeed(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getLastStepMeanSpeed(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getLastStepMeanSpeed: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getLastStepMeanSpeed: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getLastStepMeanSpeed: ", e.what());
+        return 0.0;
+    }
 }
 
 godot::PackedStringArray SumoInductionLoop::getLastStepVehicleIDs(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getLastStepVehicleIDs(std::string(loopID.utf8().get_data()));
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::InductionLoop::getLastStepVehicleIDs(std::string(loopID.utf8().get_data()));
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getLastStepVehicleIDs: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getLastStepVehicleIDs: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getLastStepVehicleIDs: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 double SumoInductionLoop::getLastStepOccupancy(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getLastStepOccupancy(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getLastStepOccupancy(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getLastStepOccupancy: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getLastStepOccupancy: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getLastStepOccupancy: ", e.what());
+        return 0.0;
+    }
 }
 
 double SumoInductionLoop::getLastStepMeanLength(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getLastStepMeanLength(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getLastStepMeanLength(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getLastStepMeanLength: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getLastStepMeanLength: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getLastStepMeanLength: ", e.what());
+        return 0.0;
+    }
 }
 
 double SumoInductionLoop::getTimeSinceDetection(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getTimeSinceDetection(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getTimeSinceDetection(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getTimeSinceDetection: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getTimeSinceDetection: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getTimeSinceDetection: ", e.what());
+        return 0.0;
+    }
 }
 
 double SumoInductionLoop::getIntervalOccupancy(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getIntervalOccupancy(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getIntervalOccupancy(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getIntervalOccupancy: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getIntervalOccupancy: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getIntervalOccupancy: ", e.what());
+        return 0.0;
+    }
 }
 
 double SumoInductionLoop::getIntervalMeanSpeed(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getIntervalMeanSpeed(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getIntervalMeanSpeed(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getIntervalMeanSpeed: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getIntervalMeanSpeed: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getIntervalMeanSpeed: ", e.what());
+        return 0.0;
+    }
 }
 
 int SumoInductionLoop::getIntervalVehicleNumber(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getIntervalVehicleNumber(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getIntervalVehicleNumber(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getIntervalVehicleNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getIntervalVehicleNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getIntervalVehicleNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoInductionLoop::getIntervalVehicleIDs(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getIntervalVehicleIDs(std::string(loopID.utf8().get_data()));
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::InductionLoop::getIntervalVehicleIDs(std::string(loopID.utf8().get_data()));
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getIntervalVehicleIDs: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getIntervalVehicleIDs: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getIntervalVehicleIDs: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 double SumoInductionLoop::getLastIntervalOccupancy(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getLastIntervalOccupancy(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getLastIntervalOccupancy(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getLastIntervalOccupancy: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getLastIntervalOccupancy: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getLastIntervalOccupancy: ", e.what());
+        return 0.0;
+    }
 }
 
 double SumoInductionLoop::getLastIntervalMeanSpeed(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getLastIntervalMeanSpeed(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getLastIntervalMeanSpeed(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getLastIntervalMeanSpeed: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getLastIntervalMeanSpeed: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getLastIntervalMeanSpeed: ", e.what());
+        return 0.0;
+    }
 }
 
 int SumoInductionLoop::getLastIntervalVehicleNumber(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getLastIntervalVehicleNumber(std::string(loopID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getLastIntervalVehicleNumber(std::string(loopID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getLastIntervalVehicleNumber: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getLastIntervalVehicleNumber: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getLastIntervalVehicleNumber: ", e.what());
+        return 0;
+    }
 }
 
 godot::PackedStringArray SumoInductionLoop::getLastIntervalVehicleIDs(const godot::String& loopID) {
-    auto result = libtraci::InductionLoop::getLastIntervalVehicleIDs(std::string(loopID.utf8().get_data()));
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::InductionLoop::getLastIntervalVehicleIDs(std::string(loopID.utf8().get_data()));
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getLastIntervalVehicleIDs: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getLastIntervalVehicleIDs: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getLastIntervalVehicleIDs: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 void SumoInductionLoop::overrideTimeSinceDetection(const godot::String& loopID, double time) {
-    libtraci::InductionLoop::overrideTimeSinceDetection(std::string(loopID.utf8().get_data()), time);
+    try {
+        libtraci::InductionLoop::overrideTimeSinceDetection(std::string(loopID.utf8().get_data()), time);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::overrideTimeSinceDetection: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::overrideTimeSinceDetection: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::overrideTimeSinceDetection: ", e.what());
+    }
 }
 
 godot::PackedStringArray SumoInductionLoop::getIDList() {
-    auto result = libtraci::InductionLoop::getIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::InductionLoop::getIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoInductionLoop::getIDCount() {
-    auto result = libtraci::InductionLoop::getIDCount();
-    return result;
+    try {
+        auto result = libtraci::InductionLoop::getIDCount();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getIDCount: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getIDCount: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getIDCount: ", e.what());
+        return 0;
+    }
 }
 
 godot::String SumoInductionLoop::getParameter(const godot::String& objectID, const godot::String& param) {
-    auto result = libtraci::InductionLoop::getParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()));
-    return godot::String(result.c_str());
+    try {
+        auto result = libtraci::InductionLoop::getParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()));
+        return godot::String(result.c_str());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getParameter: ", e.what());
+        return godot::String();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getParameter: ", e.what());
+        return godot::String();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getParameter: ", e.what());
+        return godot::String();
+    }
 }
 
 void SumoInductionLoop::setParameter(const godot::String& objectID, const godot::String& param, const godot::String& value) {
-    libtraci::InductionLoop::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
+    try {
+        libtraci::InductionLoop::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::setParameter: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::setParameter: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::setParameter: ", e.what());
+    }
 }
 
 void SumoInductionLoop::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
-    libtraci::InductionLoop::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    try {
+        libtraci::InductionLoop::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::subscribe: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::subscribe: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::subscribe: ", e.what());
+    }
 }
 
 void SumoInductionLoop::unsubscribe(const godot::String& objectID) {
-    libtraci::InductionLoop::unsubscribe(std::string(objectID.utf8().get_data()));
+    try {
+        libtraci::InductionLoop::unsubscribe(std::string(objectID.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::unsubscribe: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::unsubscribe: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::unsubscribe: ", e.what());
+    }
 }
 
 void SumoInductionLoop::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
-    libtraci::InductionLoop::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    try {
+        libtraci::InductionLoop::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::subscribeContext: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::subscribeContext: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::subscribeContext: ", e.what());
+    }
 }
 
 void SumoInductionLoop::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
-    libtraci::InductionLoop::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+    try {
+        libtraci::InductionLoop::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::unsubscribeContext: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::unsubscribeContext: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::unsubscribeContext: ", e.what());
+    }
 }
 
 godot::Dictionary SumoInductionLoop::getAllSubscriptionResults() {
-    auto result = libtraci::InductionLoop::getAllSubscriptionResults();
-    return SumoTypeHelper::to_godot_subscriptions(result);
+    try {
+        auto result = libtraci::InductionLoop::getAllSubscriptionResults();
+        return SumoTypeHelper::to_godot_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoInductionLoop::getSubscriptionResults(const godot::String& objectID) {
-    auto result = libtraci::InductionLoop::getSubscriptionResults(std::string(objectID.utf8().get_data()));
-    return SumoTypeHelper::to_godot(result);
+    try {
+        auto result = libtraci::InductionLoop::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+        return SumoTypeHelper::to_godot(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoInductionLoop::getAllContextSubscriptionResults() {
-    auto result = libtraci::InductionLoop::getAllContextSubscriptionResults();
-    return SumoTypeHelper::to_godot_context_subscriptions(result);
+    try {
+        auto result = libtraci::InductionLoop::getAllContextSubscriptionResults();
+        return SumoTypeHelper::to_godot_context_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoInductionLoop::getContextSubscriptionResults(const godot::String& objectID) {
-    auto result = libtraci::InductionLoop::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
-    return SumoTypeHelper::to_godot_subscriptions(result);
+    try {
+        auto result = libtraci::InductionLoop::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+        return SumoTypeHelper::to_godot_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 void SumoInductionLoop::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {
-    libtraci::InductionLoop::subscribeParameterWithKey(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), beginTime, endTime);
+    try {
+        libtraci::InductionLoop::subscribeParameterWithKey(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), beginTime, endTime);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoInductionLoop::subscribeParameterWithKey: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoInductionLoop::subscribeParameterWithKey: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoInductionLoop::subscribeParameterWithKey: ", e.what());
+    }
 }
 

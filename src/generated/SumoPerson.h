@@ -22,6 +22,7 @@ public:
     static godot::String getNextEdge(const godot::String& personID);
     static godot::String getVehicle(const godot::String& personID);
     static int getRemainingStages(const godot::String& personID);
+    static godot::Dictionary getStage(const godot::String& personID, int nextStageIndex);
     static godot::PackedStringArray getEdges(const godot::String& personID, int nextStageIndex);
     static double getAngle(const godot::String& personID);
     static double getSlope(const godot::String& personID);
@@ -57,6 +58,8 @@ public:
     static double getBoardingDuration(const godot::String& typeID);
     static double getImpatience(const godot::String& typeID);
     static void add(const godot::String& personID, const godot::String& edgeID, double pos, double depart, const godot::String& typeID);
+    static void appendStage(const godot::String& personID, godot::Dictionary stage);
+    static void replaceStage(const godot::String& personID, int stageIndex, godot::Dictionary stage);
     static void appendWaitingStage(const godot::String& personID, double duration, const godot::String& description, const godot::String& stopID);
     static void appendWalkingStage(const godot::String& personID, const godot::PackedStringArray& edges, double arrivalPos, double duration, double speed, const godot::String& stopID);
     static void appendDrivingStage(const godot::String& personID, const godot::String& toEdge, const godot::String& lines, const godot::String& stopID);

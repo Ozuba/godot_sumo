@@ -44,6 +44,11 @@ def to_godot_type(cpp_type):
     if base_type == 'libsumo::ContextSubscriptionResults':
         return 'godot::Dictionary'
     
+    if base_type in ['libsumo::TraCILogic', 'libsumo::TraCIPhase', 'libsumo::TraCILink', 'libsumo::TraCIConnection', 'libsumo::TraCIStage', 'libsumo::TraCIResult']:
+        return 'godot::Dictionary'
+    if 'std::vector<libsumo::TraCILogic>' in base_type or 'std::vector<libsumo::TraCILink>' in base_type or 'std::vector<std::vector<libsumo::TraCILink>>' in base_type or 'std::vector<libsumo::TraCIConnection>' in base_type:
+        return 'godot::Array'
+    
     # Generic unhandled for now
     return None
 
@@ -67,6 +72,8 @@ def type_conversion_to_godot(cpp_type, var_name):
             return f"SumoTypeHelper::to_godot_subscriptions({var_name})"
         else:
             return f"SumoTypeHelper::to_godot({var_name})"
+    if g_type == 'godot::Array':
+        return f"SumoTypeHelper::to_godot({var_name})"
     
     return var_name # direct cast (int, double, bool)
 
@@ -86,6 +93,10 @@ def type_conversion_to_cpp(cpp_type, var_name):
         return f"[&]() {{ std::vector<{c_type}> c_arr; for(int i=0; i<{var_name}.size(); ++i) c_arr.push_back({var_name}[i]); return c_arr; }}()"
     if base_type == 'libsumo::TraCIResults':
         return f"libsumo::TraCIResults()"
+    if base_type == 'libsumo::TraCILogic':
+        return f"SumoTypeHelper::from_godot_logic({var_name})"
+    if base_type == 'libsumo::TraCIStage':
+        return f"SumoTypeHelper::from_godot_stage({var_name})"
     
     return var_name
 
@@ -163,6 +174,25 @@ def parse_header(header_name):
         return target_class, classes[target_class]
     return None, None
 
+def get_default_godot_val(g_type):
+    if g_type == 'void':
+        return ''
+    elif g_type == 'int':
+        return '0'
+    elif g_type == 'double':
+        return '0.0'
+    elif g_type == 'bool':
+        return 'false'
+    elif g_type == 'godot::String':
+        return 'godot::String()'
+    elif g_type == 'godot::Vector3':
+        return 'godot::Vector3(0, 0, 0)'
+    elif 'Packed' in g_type or 'Array' in g_type:
+        return f'{g_type}()'
+    elif g_type == 'godot::Dictionary':
+        return 'godot::Dictionary()'
+    return f'{g_type}()'
+
 def generate_class(class_name, methods):
     print(f"Generating wrapper for {class_name} with {len(methods)} methods")
     
@@ -217,11 +247,26 @@ void {godot_class_name}::_bind_methods() {{
         
         call_args = ", ".join([type_conversion_to_cpp(p['cpp_type'], p['name']) for p in m['params']])
         
+        cpp_content += "    try {\n"
         if m['ret_type'] == 'void':
-            cpp_content += f"    libtraci::{class_name}::{m['cpp_name']}({call_args});\n"
+            cpp_content += f"        libtraci::{class_name}::{m['cpp_name']}({call_args});\n"
         else:
-            cpp_content += f"    auto result = libtraci::{class_name}::{m['cpp_name']}({call_args});\n"
-            cpp_content += f"    return {type_conversion_to_godot(m['ret_type'], 'result')};\n"
+            cpp_content += f"        auto result = libtraci::{class_name}::{m['cpp_name']}({call_args});\n"
+            cpp_content += f"        return {type_conversion_to_godot(m['ret_type'], 'result')};\n"
+        
+        cpp_content += "    } catch (const libsumo::TraCIException& e) {\n"
+        cpp_content += f'        godot::UtilityFunctions::printerr("TraCIException in {godot_class_name}::{m["cpp_name"]}: ", e.what());\n'
+        if ret != 'void':
+            cpp_content += f"        return {get_default_godot_val(ret)};\n"
+        cpp_content += "    } catch (const libsumo::FatalTraCIError& e) {\n"
+        cpp_content += f'        godot::UtilityFunctions::printerr("FatalTraCIError in {godot_class_name}::{m["cpp_name"]}: ", e.what());\n'
+        if ret != 'void':
+            cpp_content += f"        return {get_default_godot_val(ret)};\n"
+        cpp_content += "    } catch (const std::exception& e) {\n"
+        cpp_content += f'        godot::UtilityFunctions::printerr("Exception in {godot_class_name}::{m["cpp_name"]}: ", e.what());\n'
+        if ret != 'void':
+            cpp_content += f"        return {get_default_godot_val(ret)};\n"
+        cpp_content += "    }\n"
             
         cpp_content += "}\n\n"
         
@@ -244,6 +289,26 @@ if __name__ == '__main__':
         for c in generated_classes:
             f.write(f'#include "generated/{c}.h"\n')
             
+    # Parse Constants
+    import re
+    constants_file = os.path.join(LIBSUMO_DIR, 'TraCIConstants.h')
+    consts = []
+    if os.path.exists(constants_file):
+        with open(constants_file, 'r') as f:
+            content = f.read()
+            matches = re.findall(r'TRACI_CONST\s+(int|double|std::string)\s+([A-Z0-9_a-z]+)\s*=\s*([^;]+);', content)
+            for m in matches:
+                # Some are expressions or cast strings, we just extract int and hex
+                if m[0] == 'int':
+                    try:
+                        val = int(m[2].strip(), 0)
+                        consts.append((m[1], val))
+                    except:
+                        pass
+
     with open(os.path.join(OUTPUT_DIR, "generated_registers.inl"), 'w') as f:
         for c in generated_classes:
             f.write(f'godot::ClassDB::register_class<{c}>();\n')
+        # We also bind constants generically to SumoSingleton since it's an object
+        for name, val in consts:
+            f.write(f'godot::ClassDB::bind_integer_constant("SumoSingleton", "", "{name}", {val});\n')

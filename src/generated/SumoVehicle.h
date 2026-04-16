@@ -49,6 +49,7 @@ public:
     static bool isRouteValid(const godot::String& vehID);
     static godot::PackedStringArray getRoute_2(const godot::String& vehID);
     static int getSignals(const godot::String& vehID);
+    static godot::Array getNextLinks(const godot::String& vehID);
     static int getStopState(const godot::String& vehID);
     static godot::String getStopParameter(const godot::String& vehID, int nextStopIndex, const godot::String& param, bool customParam);
     static double getDistance(const godot::String& vehID);

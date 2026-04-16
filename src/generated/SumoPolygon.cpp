@@ -28,96 +28,294 @@ void SumoPolygon::_bind_methods() {
 }
 
 godot::String SumoPolygon::getType(const godot::String& polygonID) {
-    auto result = libtraci::Polygon::getType(std::string(polygonID.utf8().get_data()));
-    return godot::String(result.c_str());
+    try {
+        auto result = libtraci::Polygon::getType(std::string(polygonID.utf8().get_data()));
+        return godot::String(result.c_str());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getType: ", e.what());
+        return godot::String();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getType: ", e.what());
+        return godot::String();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getType: ", e.what());
+        return godot::String();
+    }
 }
 
 bool SumoPolygon::getFilled(const godot::String& polygonID) {
-    auto result = libtraci::Polygon::getFilled(std::string(polygonID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::Polygon::getFilled(std::string(polygonID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getFilled: ", e.what());
+        return false;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getFilled: ", e.what());
+        return false;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getFilled: ", e.what());
+        return false;
+    }
 }
 
 double SumoPolygon::getLineWidth(const godot::String& polygonID) {
-    auto result = libtraci::Polygon::getLineWidth(std::string(polygonID.utf8().get_data()));
-    return result;
+    try {
+        auto result = libtraci::Polygon::getLineWidth(std::string(polygonID.utf8().get_data()));
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getLineWidth: ", e.what());
+        return 0.0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getLineWidth: ", e.what());
+        return 0.0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getLineWidth: ", e.what());
+        return 0.0;
+    }
 }
 
 godot::PackedStringArray SumoPolygon::getIDList() {
-    auto result = libtraci::Polygon::getIDList();
-    return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    try {
+        auto result = libtraci::Polygon::getIDList();
+        return [&]() { godot::PackedStringArray gd_arr; for(const auto& v : result) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getIDList: ", e.what());
+        return godot::PackedStringArray();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getIDList: ", e.what());
+        return godot::PackedStringArray();
+    }
 }
 
 int SumoPolygon::getIDCount() {
-    auto result = libtraci::Polygon::getIDCount();
-    return result;
+    try {
+        auto result = libtraci::Polygon::getIDCount();
+        return result;
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getIDCount: ", e.what());
+        return 0;
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getIDCount: ", e.what());
+        return 0;
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getIDCount: ", e.what());
+        return 0;
+    }
 }
 
 godot::String SumoPolygon::getParameter(const godot::String& objectID, const godot::String& param) {
-    auto result = libtraci::Polygon::getParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()));
-    return godot::String(result.c_str());
+    try {
+        auto result = libtraci::Polygon::getParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()));
+        return godot::String(result.c_str());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getParameter: ", e.what());
+        return godot::String();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getParameter: ", e.what());
+        return godot::String();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getParameter: ", e.what());
+        return godot::String();
+    }
 }
 
 void SumoPolygon::setParameter(const godot::String& objectID, const godot::String& param, const godot::String& value) {
-    libtraci::Polygon::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
+    try {
+        libtraci::Polygon::setParameter(std::string(objectID.utf8().get_data()), std::string(param.utf8().get_data()), std::string(value.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::setParameter: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::setParameter: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::setParameter: ", e.what());
+    }
 }
 
 void SumoPolygon::subscribe(const godot::String& objectID, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
-    libtraci::Polygon::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    try {
+        libtraci::Polygon::subscribe(std::string(objectID.utf8().get_data()), [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::subscribe: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::subscribe: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::subscribe: ", e.what());
+    }
 }
 
 void SumoPolygon::unsubscribe(const godot::String& objectID) {
-    libtraci::Polygon::unsubscribe(std::string(objectID.utf8().get_data()));
+    try {
+        libtraci::Polygon::unsubscribe(std::string(objectID.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::unsubscribe: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::unsubscribe: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::unsubscribe: ", e.what());
+    }
 }
 
 void SumoPolygon::subscribeContext(const godot::String& objectID, int domain, double dist, const godot::PackedInt32Array& varIDs, double begin, double end, godot::Dictionary params) {
-    libtraci::Polygon::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    try {
+        libtraci::Polygon::subscribeContext(std::string(objectID.utf8().get_data()), domain, dist, [&]() { std::vector<int> c_arr; for(int i=0; i<varIDs.size(); ++i) c_arr.push_back(varIDs[i]); return c_arr; }(), begin, end, libsumo::TraCIResults());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::subscribeContext: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::subscribeContext: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::subscribeContext: ", e.what());
+    }
 }
 
 void SumoPolygon::unsubscribeContext(const godot::String& objectID, int domain, double dist) {
-    libtraci::Polygon::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+    try {
+        libtraci::Polygon::unsubscribeContext(std::string(objectID.utf8().get_data()), domain, dist);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::unsubscribeContext: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::unsubscribeContext: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::unsubscribeContext: ", e.what());
+    }
 }
 
 godot::Dictionary SumoPolygon::getAllSubscriptionResults() {
-    auto result = libtraci::Polygon::getAllSubscriptionResults();
-    return SumoTypeHelper::to_godot_subscriptions(result);
+    try {
+        auto result = libtraci::Polygon::getAllSubscriptionResults();
+        return SumoTypeHelper::to_godot_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getAllSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoPolygon::getSubscriptionResults(const godot::String& objectID) {
-    auto result = libtraci::Polygon::getSubscriptionResults(std::string(objectID.utf8().get_data()));
-    return SumoTypeHelper::to_godot(result);
+    try {
+        auto result = libtraci::Polygon::getSubscriptionResults(std::string(objectID.utf8().get_data()));
+        return SumoTypeHelper::to_godot(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoPolygon::getAllContextSubscriptionResults() {
-    auto result = libtraci::Polygon::getAllContextSubscriptionResults();
-    return SumoTypeHelper::to_godot_context_subscriptions(result);
+    try {
+        auto result = libtraci::Polygon::getAllContextSubscriptionResults();
+        return SumoTypeHelper::to_godot_context_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getAllContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 godot::Dictionary SumoPolygon::getContextSubscriptionResults(const godot::String& objectID) {
-    auto result = libtraci::Polygon::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
-    return SumoTypeHelper::to_godot_subscriptions(result);
+    try {
+        auto result = libtraci::Polygon::getContextSubscriptionResults(std::string(objectID.utf8().get_data()));
+        return SumoTypeHelper::to_godot_subscriptions(result);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getContextSubscriptionResults: ", e.what());
+        return godot::Dictionary();
+    }
 }
 
 void SumoPolygon::subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime) {
-    libtraci::Polygon::subscribeParameterWithKey(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), beginTime, endTime);
+    try {
+        libtraci::Polygon::subscribeParameterWithKey(std::string(objectID.utf8().get_data()), std::string(key.utf8().get_data()), beginTime, endTime);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::subscribeParameterWithKey: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::subscribeParameterWithKey: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::subscribeParameterWithKey: ", e.what());
+    }
 }
 
 void SumoPolygon::setType(const godot::String& polygonID, const godot::String& polygonType) {
-    libtraci::Polygon::setType(std::string(polygonID.utf8().get_data()), std::string(polygonType.utf8().get_data()));
+    try {
+        libtraci::Polygon::setType(std::string(polygonID.utf8().get_data()), std::string(polygonType.utf8().get_data()));
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::setType: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::setType: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::setType: ", e.what());
+    }
 }
 
 void SumoPolygon::addDynamics(const godot::String& polygonID, const godot::String& trackedObjectID, const godot::PackedFloat64Array& timeSpan, const godot::PackedFloat64Array& alphaSpan, bool looped, bool rotate) {
-    libtraci::Polygon::addDynamics(std::string(polygonID.utf8().get_data()), std::string(trackedObjectID.utf8().get_data()), [&]() { std::vector<double> c_arr; for(int i=0; i<timeSpan.size(); ++i) c_arr.push_back(timeSpan[i]); return c_arr; }(), [&]() { std::vector<double> c_arr; for(int i=0; i<alphaSpan.size(); ++i) c_arr.push_back(alphaSpan[i]); return c_arr; }(), looped, rotate);
+    try {
+        libtraci::Polygon::addDynamics(std::string(polygonID.utf8().get_data()), std::string(trackedObjectID.utf8().get_data()), [&]() { std::vector<double> c_arr; for(int i=0; i<timeSpan.size(); ++i) c_arr.push_back(timeSpan[i]); return c_arr; }(), [&]() { std::vector<double> c_arr; for(int i=0; i<alphaSpan.size(); ++i) c_arr.push_back(alphaSpan[i]); return c_arr; }(), looped, rotate);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::addDynamics: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::addDynamics: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::addDynamics: ", e.what());
+    }
 }
 
 void SumoPolygon::remove(const godot::String& polygonID, int layer) {
-    libtraci::Polygon::remove(std::string(polygonID.utf8().get_data()), layer);
+    try {
+        libtraci::Polygon::remove(std::string(polygonID.utf8().get_data()), layer);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::remove: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::remove: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::remove: ", e.what());
+    }
 }
 
 void SumoPolygon::setFilled(const godot::String& polygonID, bool filled) {
-    libtraci::Polygon::setFilled(std::string(polygonID.utf8().get_data()), filled);
+    try {
+        libtraci::Polygon::setFilled(std::string(polygonID.utf8().get_data()), filled);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::setFilled: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::setFilled: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::setFilled: ", e.what());
+    }
 }
 
 void SumoPolygon::setLineWidth(const godot::String& polygonID, double lineWidth) {
-    libtraci::Polygon::setLineWidth(std::string(polygonID.utf8().get_data()), lineWidth);
+    try {
+        libtraci::Polygon::setLineWidth(std::string(polygonID.utf8().get_data()), lineWidth);
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::setLineWidth: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::setLineWidth: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::setLineWidth: ", e.what());
+    }
 }
 

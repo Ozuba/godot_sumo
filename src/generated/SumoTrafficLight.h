@@ -13,8 +13,10 @@ protected:
     static void _bind_methods();
 public:
     static godot::String getRedYellowGreenState(const godot::String& tlsID);
+    static godot::Array getAllProgramLogics(const godot::String& tlsID);
     static godot::PackedStringArray getControlledJunctions(const godot::String& tlsID);
     static godot::PackedStringArray getControlledLanes(const godot::String& tlsID);
+    static godot::Array getControlledLinks(const godot::String& tlsID);
     static godot::String getProgram(const godot::String& tlsID);
     static int getPhase(const godot::String& tlsID);
     static godot::String getPhaseName(const godot::String& tlsID);
@@ -43,9 +45,12 @@ public:
     static void setPhaseName(const godot::String& tlsID, const godot::String& name);
     static void setProgram(const godot::String& tlsID, const godot::String& programID);
     static void setPhaseDuration(const godot::String& tlsID, double phaseDuration);
+    static void setProgramLogic(const godot::String& tlsID, godot::Dictionary logic);
     static void addConstraint(const godot::String& tlsID, const godot::String& tripId, const godot::String& foeSignal, const godot::String& foeId, int type, int limit);
     static void removeConstraints(const godot::String& tlsID, const godot::String& tripId, const godot::String& foeSignal, const godot::String& foeId);
     static void updateConstraints(const godot::String& vehID, const godot::String& tripId);
+    static godot::Array getCompleteRedYellowGreenDefinition(const godot::String& tlsID);
+    static void setCompleteRedYellowGreenDefinition(const godot::String& tlsID, godot::Dictionary logic);
     static void setNemaSplits(const godot::String& tlsID, const godot::PackedFloat64Array& splits);
     static void setNemaMaxGreens(const godot::String& tlsID, const godot::PackedFloat64Array& maxGreens);
     static void setNemaCycleLength(const godot::String& tlsID, double cycleLength);
