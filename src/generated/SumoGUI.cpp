@@ -8,6 +8,7 @@ void SumoGUI::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getAngle" , "viewID"), &SumoGUI::getAngle);
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getOffset" , "viewID"), &SumoGUI::getOffset);
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getSchema" , "viewID"), &SumoGUI::getSchema);
+    godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getBoundary" , "viewID"), &SumoGUI::getBoundary);
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("hasView" , "viewID"), &SumoGUI::hasView);
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("getTrackedVehicle" , "viewID"), &SumoGUI::getTrackedVehicle);
     godot::ClassDB::bind_static_method("SumoGUI", godot::D_METHOD("isSelected" , "objID", "objType"), &SumoGUI::isSelected);
@@ -98,6 +99,22 @@ godot::String SumoGUI::getSchema(const godot::String& viewID) {
     } catch (const std::exception& e) {
         godot::UtilityFunctions::printerr("Exception in SumoGUI::getSchema: ", e.what());
         return godot::String();
+    }
+}
+
+godot::PackedVector3Array SumoGUI::getBoundary(const godot::String& viewID) {
+    try {
+        auto result = libtraci::GUI::getBoundary(std::string(viewID.utf8().get_data()));
+        return [&]() { godot::PackedVector3Array gd_arr; for(const auto& p : result.value) gd_arr.push_back(godot::Vector3(p.x, p.y, p.z)); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoGUI::getBoundary: ", e.what());
+        return godot::PackedVector3Array();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoGUI::getBoundary: ", e.what());
+        return godot::PackedVector3Array();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoGUI::getBoundary: ", e.what());
+        return godot::PackedVector3Array();
     }
 }
 

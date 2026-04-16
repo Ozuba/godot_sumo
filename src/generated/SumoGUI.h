@@ -16,6 +16,7 @@ public:
     static double getAngle(const godot::String& viewID);
     static godot::Vector3 getOffset(const godot::String& viewID);
     static godot::String getSchema(const godot::String& viewID);
+    static godot::PackedVector3Array getBoundary(const godot::String& viewID);
     static bool hasView(const godot::String& viewID);
     static godot::String getTrackedVehicle(const godot::String& viewID);
     static bool isSelected(const godot::String& objID, const godot::String& objType);

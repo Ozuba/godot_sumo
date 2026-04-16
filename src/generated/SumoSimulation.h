@@ -58,6 +58,7 @@ public:
     static godot::PackedStringArray getPendingVehicles();
     static double getScale();
     static double getDeltaT();
+    static godot::PackedVector3Array getNetBoundary();
     static int getMinExpectedNumber();
     static godot::Vector3 convert2D(const godot::String& edgeID, double pos, int laneIndex, bool toGeo);
     static godot::Vector3 convert3D(const godot::String& edgeID, double pos, int laneIndex, bool toGeo);

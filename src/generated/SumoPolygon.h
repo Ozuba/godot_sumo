@@ -13,6 +13,7 @@ protected:
     static void _bind_methods();
 public:
     static godot::String getType(const godot::String& polygonID);
+    static godot::PackedVector3Array getShape(const godot::String& polygonID);
     static bool getFilled(const godot::String& polygonID);
     static double getLineWidth(const godot::String& polygonID);
     static godot::PackedStringArray getIDList();
@@ -29,6 +30,7 @@ public:
     static godot::Dictionary getContextSubscriptionResults(const godot::String& objectID);
     static void subscribeParameterWithKey(const godot::String& objectID, const godot::String& key, double beginTime, double endTime);
     static void setType(const godot::String& polygonID, const godot::String& polygonType);
+    static void setShape(const godot::String& polygonID, const godot::PackedVector3Array& shape);
     static void addDynamics(const godot::String& polygonID, const godot::String& trackedObjectID, const godot::PackedFloat64Array& timeSpan, const godot::PackedFloat64Array& alphaSpan, bool looped, bool rotate);
     static void remove(const godot::String& polygonID, int layer);
     static void setFilled(const godot::String& polygonID, bool filled);

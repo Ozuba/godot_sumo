@@ -13,6 +13,7 @@ void SumoLane::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoLane", godot::D_METHOD("getDisallowed" , "laneID"), &SumoLane::getDisallowed);
     godot::ClassDB::bind_static_method("SumoLane", godot::D_METHOD("getChangePermissions" , "laneID", "direction"), &SumoLane::getChangePermissions);
     godot::ClassDB::bind_static_method("SumoLane", godot::D_METHOD("getLinks" , "laneID"), &SumoLane::getLinks);
+    godot::ClassDB::bind_static_method("SumoLane", godot::D_METHOD("getShape" , "laneID"), &SumoLane::getShape);
     godot::ClassDB::bind_static_method("SumoLane", godot::D_METHOD("getWidth" , "laneID"), &SumoLane::getWidth);
     godot::ClassDB::bind_static_method("SumoLane", godot::D_METHOD("getCO2Emission" , "laneID"), &SumoLane::getCO2Emission);
     godot::ClassDB::bind_static_method("SumoLane", godot::D_METHOD("getCOEmission" , "laneID"), &SumoLane::getCOEmission);
@@ -199,6 +200,22 @@ godot::Array SumoLane::getLinks(const godot::String& laneID) {
     } catch (const std::exception& e) {
         godot::UtilityFunctions::printerr("Exception in SumoLane::getLinks: ", e.what());
         return godot::Array();
+    }
+}
+
+godot::PackedVector3Array SumoLane::getShape(const godot::String& laneID) {
+    try {
+        auto result = libtraci::Lane::getShape(std::string(laneID.utf8().get_data()));
+        return [&]() { godot::PackedVector3Array gd_arr; for(const auto& p : result.value) gd_arr.push_back(godot::Vector3(p.x, p.y, p.z)); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoLane::getShape: ", e.what());
+        return godot::PackedVector3Array();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoLane::getShape: ", e.what());
+        return godot::PackedVector3Array();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoLane::getShape: ", e.what());
+        return godot::PackedVector3Array();
     }
 }
 

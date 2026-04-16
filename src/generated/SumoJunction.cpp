@@ -5,6 +5,7 @@
 
 void SumoJunction::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoJunction", godot::D_METHOD("getPosition" , "junctionID", "includeZ"), &SumoJunction::getPosition);
+    godot::ClassDB::bind_static_method("SumoJunction", godot::D_METHOD("getShape" , "junctionID"), &SumoJunction::getShape);
     godot::ClassDB::bind_static_method("SumoJunction", godot::D_METHOD("getIncomingEdges" , "junctionID"), &SumoJunction::getIncomingEdges);
     godot::ClassDB::bind_static_method("SumoJunction", godot::D_METHOD("getOutgoingEdges" , "junctionID"), &SumoJunction::getOutgoingEdges);
     godot::ClassDB::bind_static_method("SumoJunction", godot::D_METHOD("getIDList" ), &SumoJunction::getIDList);
@@ -35,6 +36,22 @@ godot::Vector3 SumoJunction::getPosition(const godot::String& junctionID, bool i
     } catch (const std::exception& e) {
         godot::UtilityFunctions::printerr("Exception in SumoJunction::getPosition: ", e.what());
         return godot::Vector3(0, 0, 0);
+    }
+}
+
+godot::PackedVector3Array SumoJunction::getShape(const godot::String& junctionID) {
+    try {
+        auto result = libtraci::Junction::getShape(std::string(junctionID.utf8().get_data()));
+        return [&]() { godot::PackedVector3Array gd_arr; for(const auto& p : result.value) gd_arr.push_back(godot::Vector3(p.x, p.y, p.z)); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoJunction::getShape: ", e.what());
+        return godot::PackedVector3Array();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoJunction::getShape: ", e.what());
+        return godot::PackedVector3Array();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoJunction::getShape: ", e.what());
+        return godot::PackedVector3Array();
     }
 }
 

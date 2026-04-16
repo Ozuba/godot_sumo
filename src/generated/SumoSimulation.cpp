@@ -50,6 +50,7 @@ void SumoSimulation::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getPendingVehicles" ), &SumoSimulation::getPendingVehicles);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getScale" ), &SumoSimulation::getScale);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getDeltaT" ), &SumoSimulation::getDeltaT);
+    godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getNetBoundary" ), &SumoSimulation::getNetBoundary);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("getMinExpectedNumber" ), &SumoSimulation::getMinExpectedNumber);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("convert2D" , "edgeID", "pos", "laneIndex", "toGeo"), &SumoSimulation::convert2D);
     godot::ClassDB::bind_static_method("SumoSimulation", godot::D_METHOD("convert3D" , "edgeID", "pos", "laneIndex", "toGeo"), &SumoSimulation::convert3D);
@@ -786,6 +787,22 @@ double SumoSimulation::getDeltaT() {
     } catch (const std::exception& e) {
         godot::UtilityFunctions::printerr("Exception in SumoSimulation::getDeltaT: ", e.what());
         return 0.0;
+    }
+}
+
+godot::PackedVector3Array SumoSimulation::getNetBoundary() {
+    try {
+        auto result = libtraci::Simulation::getNetBoundary();
+        return [&]() { godot::PackedVector3Array gd_arr; for(const auto& p : result.value) gd_arr.push_back(godot::Vector3(p.x, p.y, p.z)); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoSimulation::getNetBoundary: ", e.what());
+        return godot::PackedVector3Array();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoSimulation::getNetBoundary: ", e.what());
+        return godot::PackedVector3Array();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoSimulation::getNetBoundary: ", e.what());
+        return godot::PackedVector3Array();
     }
 }
 

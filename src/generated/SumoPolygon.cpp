@@ -5,6 +5,7 @@
 
 void SumoPolygon::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getType" , "polygonID"), &SumoPolygon::getType);
+    godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getShape" , "polygonID"), &SumoPolygon::getShape);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getFilled" , "polygonID"), &SumoPolygon::getFilled);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getLineWidth" , "polygonID"), &SumoPolygon::getLineWidth);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getIDList" ), &SumoPolygon::getIDList);
@@ -21,6 +22,7 @@ void SumoPolygon::_bind_methods() {
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("getContextSubscriptionResults" , "objectID"), &SumoPolygon::getContextSubscriptionResults);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("subscribeParameterWithKey" , "objectID", "key", "beginTime", "endTime"), &SumoPolygon::subscribeParameterWithKey);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("setType" , "polygonID", "polygonType"), &SumoPolygon::setType);
+    godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("setShape" , "polygonID", "shape"), &SumoPolygon::setShape);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("addDynamics" , "polygonID", "trackedObjectID", "timeSpan", "alphaSpan", "looped", "rotate"), &SumoPolygon::addDynamics);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("remove" , "polygonID", "layer"), &SumoPolygon::remove);
     godot::ClassDB::bind_static_method("SumoPolygon", godot::D_METHOD("setFilled" , "polygonID", "filled"), &SumoPolygon::setFilled);
@@ -40,6 +42,22 @@ godot::String SumoPolygon::getType(const godot::String& polygonID) {
     } catch (const std::exception& e) {
         godot::UtilityFunctions::printerr("Exception in SumoPolygon::getType: ", e.what());
         return godot::String();
+    }
+}
+
+godot::PackedVector3Array SumoPolygon::getShape(const godot::String& polygonID) {
+    try {
+        auto result = libtraci::Polygon::getShape(std::string(polygonID.utf8().get_data()));
+        return [&]() { godot::PackedVector3Array gd_arr; for(const auto& p : result.value) gd_arr.push_back(godot::Vector3(p.x, p.y, p.z)); return gd_arr; }();
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::getShape: ", e.what());
+        return godot::PackedVector3Array();
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::getShape: ", e.what());
+        return godot::PackedVector3Array();
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::getShape: ", e.what());
+        return godot::PackedVector3Array();
     }
 }
 
@@ -268,6 +286,18 @@ void SumoPolygon::setType(const godot::String& polygonID, const godot::String& p
         godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::setType: ", e.what());
     } catch (const std::exception& e) {
         godot::UtilityFunctions::printerr("Exception in SumoPolygon::setType: ", e.what());
+    }
+}
+
+void SumoPolygon::setShape(const godot::String& polygonID, const godot::PackedVector3Array& shape) {
+    try {
+        libtraci::Polygon::setShape(std::string(polygonID.utf8().get_data()), [&]() { libsumo::TraCIPositionVector c_arr; for(int i=0; i<shape.size(); ++i) { libsumo::TraCIPosition p; p.x=shape[i].x; p.y=shape[i].y; p.z=shape[i].z; c_arr.value.push_back(p); } return c_arr; }());
+    } catch (const libsumo::TraCIException& e) {
+        godot::UtilityFunctions::printerr("TraCIException in SumoPolygon::setShape: ", e.what());
+    } catch (const libsumo::FatalTraCIError& e) {
+        godot::UtilityFunctions::printerr("FatalTraCIError in SumoPolygon::setShape: ", e.what());
+    } catch (const std::exception& e) {
+        godot::UtilityFunctions::printerr("Exception in SumoPolygon::setShape: ", e.what());
     }
 }
 

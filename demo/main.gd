@@ -1,6 +1,8 @@
 extends Node3D
 
 var car_nodes = {}
+var person_nodes = {}
+var tls_nodes = {}
 var camera : Camera3D
 var pitch = -0.5
 var yaw = 0.0
@@ -44,8 +46,46 @@ func _ready():
 	
 	print("Starting SUMO Simulation in 3D...")
 	var config_path = "/home/mirena/rclgd_ws/src/godot_sumo/sumo/tools/game/cross.sumocfg"
-	SumoSingleton.start(["sumo", "-c", config_path])
+	SumoSingleton.start(["sumo-gui", "-c", config_path, "--start"])
 	
+	print("Generating SUMO Network Geometry...")
+	var mat_lane = StandardMaterial3D.new()
+	mat_lane.albedo_color = Color(0.15, 0.15, 0.15)
+	var lanes = SumoLane.getIDList()
+	for l in lanes:
+		var shape = SumoLane.getShape(l)
+		if shape.size() < 2: continue
+		var path = Path3D.new()
+		var curve = Curve3D.new()
+		for pt in shape:
+			curve.add_point(Vector3(pt.x, 0.05, -pt.y))
+		path.curve = curve
+		add_child(path)
+		
+		var csg = CSGPolygon3D.new()
+		csg.polygon = PackedVector2Array([ Vector2(-1.6, 0.0), Vector2(1.6, 0.0), Vector2(1.6, 0.05), Vector2(-1.6, 0.05) ])
+		csg.mode = CSGPolygon3D.MODE_PATH
+		csg.material = mat_lane
+		path.add_child(csg)
+		csg.path_node = csg.get_path_to(path)
+		
+	var polys = SumoPolygon.getIDList()
+	var mat_poly = StandardMaterial3D.new()
+	mat_poly.albedo_color = Color(0.3, 0.8, 0.3)
+	for p in polys:
+		var shape = SumoPolygon.getShape(p)
+		if shape.size() < 3: continue
+		var pts2d = PackedVector2Array()
+		for pt in shape:
+			pts2d.push_back(Vector2(pt.x, pt.y))
+		var csg = CSGPolygon3D.new()
+		csg.polygon = pts2d
+		csg.depth = 0.1
+		csg.rotation_degrees = Vector3(-90, 0, 0)
+		csg.position = Vector3(0, 0.0, 0)
+		csg.material = mat_poly
+		add_child(csg)
+		
 	SumoSingleton.step_completed.connect(self._on_sumo_tick)
 
 func _input(event):
@@ -134,6 +174,60 @@ func _on_sumo_tick():
 			# SUMO angle is clockwise from North. 
 			# In Godot, Y-axis rotation maps correctly with negative angles
 			car_nodes[v].rotation_degrees = Vector3(0, -ang, 0)
+
+	# --- FEATURE 6: People (Pedestrians) ---
+	var people = SumoPerson.getIDList()
+	for p_id in person_nodes.keys():
+		if not people.has(p_id):
+			person_nodes[p_id].queue_free()
+			person_nodes.erase(p_id)
+			
+	for p in people:
+		SumoPerson.subscribe(p, [SumoSingleton.VAR_POSITION, SumoSingleton.VAR_ANGLE], -1073741824.0, -1073741824.0, {})
+		var dat : Dictionary = SumoPerson.getSubscriptionResults(p)
+		
+		if not person_nodes.has(p):
+			var wrapper = Node3D.new()
+			var cyl = CSGCylinder3D.new()
+			cyl.radius = 0.5
+			cyl.height = 1.8
+			cyl.position = Vector3(0, 0.9, 0)
+			var mat = StandardMaterial3D.new()
+			mat.albedo_color = Color(0.8, 0.2, 0.8) # Purple pedestrians
+			cyl.material = mat
+			wrapper.add_child(cyl)
+			add_child(wrapper)
+			person_nodes[p] = wrapper
+			
+		if dat.has(SumoSingleton.VAR_POSITION):
+			var pos = dat[SumoSingleton.VAR_POSITION]
+			person_nodes[p].position = Vector3(pos.x, 0, -pos.y)
+		if dat.has(SumoSingleton.VAR_ANGLE):
+			var ang = dat[SumoSingleton.VAR_ANGLE]
+			person_nodes[p].rotation_degrees = Vector3(0, -ang, 0)
+
+	# --- FEATURE 7: Semaphores (Traffic Lights) ---
+	var tls_lights = SumoTrafficLight.getIDList()
+	for tls in tls_lights:
+		if not tls_nodes.has(tls):
+			var juncs = SumoTrafficLight.getControlledJunctions(tls)
+			if juncs.size() > 0:
+				var pos = SumoJunction.getPosition(juncs[0], false) # Add missing default param
+				var sphere = CSGSphere3D.new()
+				sphere.radius = 2.0
+				sphere.position = Vector3(pos.x, 10.0, -pos.y) # float 10m above junction
+				var mat = StandardMaterial3D.new()
+				mat.albedo_color = Color.RED
+				sphere.material = mat
+				add_child(sphere)
+				tls_nodes[tls] = sphere
+		
+		if tls_nodes.has(tls):
+			var state = SumoTrafficLight.getRedYellowGreenState(tls)
+			var c = Color.RED
+			if "G" in state or "g" in state: c = Color.GREEN
+			elif "Y" in state or "y" in state: c = Color.YELLOW
+			tls_nodes[tls].material.albedo_color = c
 
 func _exit_tree():
 	print("Closing simulation...")

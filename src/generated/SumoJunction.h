@@ -13,6 +13,7 @@ protected:
     static void _bind_methods();
 public:
     static godot::Vector3 getPosition(const godot::String& junctionID, bool includeZ);
+    static godot::PackedVector3Array getShape(const godot::String& junctionID);
     static godot::PackedStringArray getIncomingEdges(const godot::String& junctionID);
     static godot::PackedStringArray getOutgoingEdges(const godot::String& junctionID);
     static godot::PackedStringArray getIDList();

@@ -44,6 +44,8 @@ def to_godot_type(cpp_type):
     if base_type == 'libsumo::ContextSubscriptionResults':
         return 'godot::Dictionary'
     
+    if base_type == 'libsumo::TraCIPositionVector':
+        return 'godot::PackedVector3Array'
     if base_type in ['libsumo::TraCILogic', 'libsumo::TraCIPhase', 'libsumo::TraCILink', 'libsumo::TraCIConnection', 'libsumo::TraCIStage', 'libsumo::TraCIResult']:
         return 'godot::Dictionary'
     if 'std::vector<libsumo::TraCILogic>' in base_type or 'std::vector<libsumo::TraCILink>' in base_type or 'std::vector<std::vector<libsumo::TraCILink>>' in base_type or 'std::vector<libsumo::TraCIConnection>' in base_type:
@@ -63,6 +65,8 @@ def type_conversion_to_godot(cpp_type, var_name):
         return f"[&]() {{ godot::PackedStringArray gd_arr; for(const auto& v : {var_name}) gd_arr.push_back(godot::String(v.c_str())); return gd_arr; }}()"
     if g_type == 'godot::Vector3':
         return f"godot::Vector3({var_name}.x, {var_name}.y, {var_name}.z)"
+    if g_type == 'godot::PackedVector3Array':
+        return f"[&]() {{ godot::PackedVector3Array gd_arr; for(const auto& p : {var_name}.value) gd_arr.push_back(godot::Vector3(p.x, p.y, p.z)); return gd_arr; }}()"
     if g_type in ['godot::PackedFloat64Array', 'godot::PackedInt32Array']:
         return f"[&]() {{ {g_type} gd_arr; for(const auto& v : {var_name}) gd_arr.push_back(v); return gd_arr; }}()"
     if g_type == 'godot::Dictionary':
@@ -87,7 +91,9 @@ def type_conversion_to_cpp(cpp_type, var_name):
     if base_type == 'std::vector<std::string>':
         return f"[&]() {{ std::vector<std::string> c_arr; for(int i=0; i<{var_name}.size(); ++i) c_arr.push_back(std::string({var_name}[i].utf8().get_data())); return c_arr; }}()"
     if base_type == 'libsumo::TraCIPosition':
-        return f"libsumo::TraCIPosition({var_name}.x, {var_name}.y, {var_name}.z)"
+        return f"[&]() {{ libsumo::TraCIPosition p; p.x={var_name}.x; p.y={var_name}.y; p.z={var_name}.z; return p; }}()"
+    if base_type == 'libsumo::TraCIPositionVector':
+        return f"[&]() {{ libsumo::TraCIPositionVector c_arr; for(int i=0; i<{var_name}.size(); ++i) {{ libsumo::TraCIPosition p; p.x={var_name}[i].x; p.y={var_name}[i].y; p.z={var_name}[i].z; c_arr.value.push_back(p); }} return c_arr; }}()"
     if base_type in ['std::vector<double>', 'std::vector<int>']:
         c_type = "double" if "double" in base_type else "int"
         return f"[&]() {{ std::vector<{c_type}> c_arr; for(int i=0; i<{var_name}.size(); ++i) c_arr.push_back({var_name}[i]); return c_arr; }}()"
