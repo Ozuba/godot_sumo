@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.11)
 project(godot_sumo)
 
 # Pull in godot-cpp
-add_subdirectory(../rclgd/godot-cpp godot-cpp-build)
+add_subdirectory(godot-cpp godot-cpp-build)
 
 # Ensure SUMO builds optimally within the submodule
 set(NETEDIT OFF CACHE BOOL "" FORCE)
