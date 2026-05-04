@@ -1,34 +1,34 @@
-#include "SumoSingleton.h"
+#include "Sumo.h"
 #include <libsumo/Simulation.h>
 #include <libsumo/libtraci.h>
 #include <vector>
 #include <string>
 
-SumoSingleton *SumoSingleton::singleton = nullptr;
+Sumo *Sumo::singleton = nullptr;
 
-SumoSingleton::SumoSingleton() {
+Sumo::Sumo() {
     ERR_FAIL_COND(singleton != nullptr);
     singleton = this;
 }
 
-SumoSingleton::~SumoSingleton() {
+Sumo::~Sumo() {
     ERR_FAIL_COND(singleton != this);
     singleton = nullptr;
 }
 
-SumoSingleton *SumoSingleton::get_singleton() {
+Sumo *Sumo::get_singleton() {
     return singleton;
 }
 
-void SumoSingleton::_bind_methods() {
-    godot::ClassDB::bind_method(godot::D_METHOD("start", "cmd"), &SumoSingleton::start);
-    godot::ClassDB::bind_method(godot::D_METHOD("step"), &SumoSingleton::step);
-    godot::ClassDB::bind_method(godot::D_METHOD("close"), &SumoSingleton::close);
+void Sumo::_bind_methods() {
+    godot::ClassDB::bind_method(godot::D_METHOD("start", "cmd"), &Sumo::start);
+    godot::ClassDB::bind_method(godot::D_METHOD("step"), &Sumo::step);
+    godot::ClassDB::bind_method(godot::D_METHOD("close"), &Sumo::close);
     
     ADD_SIGNAL(godot::MethodInfo("step_completed"));
 }
 
-void SumoSingleton::start(const godot::Array& cmd) {
+void Sumo::start(const godot::Array& cmd) {
     std::vector<std::string> c_cmd;
     for (int i = 0; i < cmd.size(); ++i) {
         godot::String s = cmd[i];
@@ -37,11 +37,11 @@ void SumoSingleton::start(const godot::Array& cmd) {
     libtraci::Simulation::start(c_cmd);
 }
 
-void SumoSingleton::step() {
+void Sumo::step() {
     libtraci::Simulation::step();
     emit_signal("step_completed");
 }
 
-void SumoSingleton::close() {
+void Sumo::close() {
     libtraci::Simulation::close();
 }

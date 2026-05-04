@@ -4,19 +4,19 @@
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/classes/engine.hpp>
 
-#include "SumoSingleton.h"
+#include "Sumo.h"
 #include "generated/generated_includes.h"
 
-static SumoSingleton *sumo_singleton = nullptr;
+static Sumo *sumo_singleton = nullptr;
 
 void initialize_sumo_module(godot::ModuleInitializationLevel p_level) {
     if (p_level != godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
         return;
     }
 
-    godot::ClassDB::register_class<SumoSingleton>();
-    sumo_singleton = memnew(SumoSingleton);
-    godot::Engine::get_singleton()->register_singleton("SumoSingleton", SumoSingleton::get_singleton());
+    godot::ClassDB::register_class<Sumo>();
+    sumo_singleton = memnew(Sumo);
+    godot::Engine::get_singleton()->register_singleton("Sumo", Sumo::get_singleton());
 
 #include "generated/generated_registers.inl"
 }
@@ -25,7 +25,7 @@ void uninitialize_sumo_module(godot::ModuleInitializationLevel p_level) {
     if (p_level != godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
         return;
     }
-    godot::Engine::get_singleton()->unregister_singleton("SumoSingleton");
+    godot::Engine::get_singleton()->unregister_singleton("Sumo");
     memdelete(sumo_singleton);
 }
 

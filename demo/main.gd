@@ -45,8 +45,10 @@ func _ready():
 	add_child(camera)
 	
 	print("Starting SUMO Simulation in 3D...")
+	#var config_path = "/home/mirena/rclgd_ws/src/godot_sumo/demo/SUMO_Belabieta_Tunnel/With_WorkZone/Combine.sumocfg"
 	var config_path = "/home/mirena/rclgd_ws/src/godot_sumo/sumo/tools/game/cross.sumocfg"
-	SumoSingleton.start(["sumo-gui", "-c", config_path, "--start"])
+
+	Sumo.start(["sumo", "-c", config_path, "--start"])
 	
 	print("Generating SUMO Network Geometry...")
 	var mat_lane = StandardMaterial3D.new()
@@ -86,7 +88,7 @@ func _ready():
 		csg.material = mat_poly
 		add_child(csg)
 		
-	SumoSingleton.step_completed.connect(self._on_sumo_tick)
+	Sumo.step_completed.connect(self._on_sumo_tick)
 
 func _input(event):
 	# Mouselook Logic
@@ -136,7 +138,7 @@ func _process(delta):
 		camera.position += move.normalized() * speed * delta
 
 	# Tick Simulation
-	SumoSingleton.step()
+	Sumo.step()
 
 func _on_sumo_tick():
 	var vehicles = SumoVehicle.getIDList()
@@ -147,7 +149,7 @@ func _on_sumo_tick():
 			car_nodes.erase(v_id)
 			
 	for v in vehicles:
-		SumoVehicle.subscribe(v, [SumoSingleton.VAR_POSITION, SumoSingleton.VAR_ANGLE, SumoSingleton.VAR_SPEED], -1073741824.0, -1073741824.0, {})
+		SumoVehicle.subscribe(v, [Sumo.VAR_POSITION, Sumo.VAR_ANGLE, Sumo.VAR_SPEED], -1073741824.0, -1073741824.0, {})
 		var dat : Dictionary = SumoVehicle.getSubscriptionResults(v)
 		
 		if not car_nodes.has(v):
@@ -164,13 +166,13 @@ func _on_sumo_tick():
 			car_nodes[v] = wrapper
 			
 		# Apply Map Transforms
-		if dat.has(SumoSingleton.VAR_POSITION):
-			var pos = dat[SumoSingleton.VAR_POSITION]
+		if dat.has(Sumo.VAR_POSITION):
+			var pos = dat[Sumo.VAR_POSITION]
 			# Map SUMO (X, Y) to Godot (X, -Z). Z depth in Godot is negative going forward visually.
 			car_nodes[v].position = Vector3(pos.x, 0, -pos.y)
 			
-		if dat.has(SumoSingleton.VAR_ANGLE):
-			var ang = dat[SumoSingleton.VAR_ANGLE]
+		if dat.has(Sumo.VAR_ANGLE):
+			var ang = dat[Sumo.VAR_ANGLE]
 			# SUMO angle is clockwise from North. 
 			# In Godot, Y-axis rotation maps correctly with negative angles
 			car_nodes[v].rotation_degrees = Vector3(0, -ang, 0)
@@ -183,7 +185,7 @@ func _on_sumo_tick():
 			person_nodes.erase(p_id)
 			
 	for p in people:
-		SumoPerson.subscribe(p, [SumoSingleton.VAR_POSITION, SumoSingleton.VAR_ANGLE], -1073741824.0, -1073741824.0, {})
+		SumoPerson.subscribe(p, [Sumo.VAR_POSITION, Sumo.VAR_ANGLE], -1073741824.0, -1073741824.0, {})
 		var dat : Dictionary = SumoPerson.getSubscriptionResults(p)
 		
 		if not person_nodes.has(p):
@@ -199,37 +201,15 @@ func _on_sumo_tick():
 			add_child(wrapper)
 			person_nodes[p] = wrapper
 			
-		if dat.has(SumoSingleton.VAR_POSITION):
-			var pos = dat[SumoSingleton.VAR_POSITION]
+		if dat.has(Sumo.VAR_POSITION):
+			var pos = dat[Sumo.VAR_POSITION]
 			person_nodes[p].position = Vector3(pos.x, 0, -pos.y)
-		if dat.has(SumoSingleton.VAR_ANGLE):
-			var ang = dat[SumoSingleton.VAR_ANGLE]
+		if dat.has(Sumo.VAR_ANGLE):
+			var ang = dat[Sumo.VAR_ANGLE]
 			person_nodes[p].rotation_degrees = Vector3(0, -ang, 0)
 
-	# --- FEATURE 7: Semaphores (Traffic Lights) ---
-	var tls_lights = SumoTrafficLight.getIDList()
-	for tls in tls_lights:
-		if not tls_nodes.has(tls):
-			var juncs = SumoTrafficLight.getControlledJunctions(tls)
-			if juncs.size() > 0:
-				var pos = SumoJunction.getPosition(juncs[0], false) # Add missing default param
-				var sphere = CSGSphere3D.new()
-				sphere.radius = 2.0
-				sphere.position = Vector3(pos.x, 10.0, -pos.y) # float 10m above junction
-				var mat = StandardMaterial3D.new()
-				mat.albedo_color = Color.RED
-				sphere.material = mat
-				add_child(sphere)
-				tls_nodes[tls] = sphere
-		
-		if tls_nodes.has(tls):
-			var state = SumoTrafficLight.getRedYellowGreenState(tls)
-			var c = Color.RED
-			if "G" in state or "g" in state: c = Color.GREEN
-			elif "Y" in state or "y" in state: c = Color.YELLOW
-			tls_nodes[tls].material.albedo_color = c
 
 func _exit_tree():
 	print("Closing simulation...")
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	SumoSingleton.close()
+	Sumo.close()

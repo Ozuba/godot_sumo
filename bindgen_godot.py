@@ -317,4 +317,4 @@ if __name__ == '__main__':
             f.write(f'godot::ClassDB::register_class<{c}>();\n')
         # We also bind constants generically to SumoSingleton since it's an object
         for name, val in consts:
-            f.write(f'godot::ClassDB::bind_integer_constant("SumoSingleton", "", "{name}", {val});\n')
+            f.write(f'godot::ClassDB::bind_integer_constant("Sumo", "", "{name}", {val});\n')

@@ -6,16 +6,16 @@
 #include <godot_cpp/variant/dictionary.hpp>
 #include <libsumo/TraCIDefs.h>
 
-class SumoSingleton : public godot::Object {
-    GDCLASS(SumoSingleton, godot::Object);
-    static SumoSingleton *singleton;
+class Sumo : public godot::Object {
+    GDCLASS(Sumo, godot::Object);
+    static Sumo *singleton;
 protected:
     static void _bind_methods();
 public:
-    SumoSingleton();
-    ~SumoSingleton();
+    Sumo();
+    ~Sumo();
 
-    static SumoSingleton *get_singleton();
+    static Sumo *get_singleton();
 
     void start(const godot::Array& cmd);
     void step();

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2025-11-13 16:42:48 by Eclipse SUMO netedit Version 1.10.0
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <sumo-net-file value="D:\SumoXML\map.net.xml"/>
+    </input>
+
+    <output>
+        <output-file value="D:\SumoXML\map.net.xml"/>
+    </output>
+
+    <processing>
+        <geometry.min-radius.fix.railways value="false"/>
+        <geometry.max-grade.fix value="false"/>
+        <offset.disable-normalization value="true"/>
+        <lefthand value="false"/>
+    </processing>
+
+    <junctions>
+        <no-internal-links value="false"/>
+        <no-turnarounds value="true"/>
+        <junctions.corner-detail value="0"/>
+        <junctions.limit-turn-speed value="-1"/>
+        <rectangular-lane-cut value="false"/>
+    </junctions>
+
+    <pedestrian>
+        <walkingareas value="false"/>
+    </pedestrian>
+
+    <netedit>
+        <route-files value="D:\SumoXML\cars.rou.xml"/>
+    </netedit>
+
+    <report>
+        <aggregate-warnings value="5"/>
+    </report>
+
+</configuration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <trip id="0" depart="0.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape8_edge"/>
+    <trip id="1" depart="1.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape6_edge"/>
+    <trip id="2" depart="2.00" from="Shape3_edge" to="Shape9_edge" via="Shape16_edge Shape15_edge Shape14_edge Shape17_edge"/>
+    <trip id="3" depart="3.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape6_edge"/>
+    <trip id="4" depart="4.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape6_edge"/>
+    <trip id="5" depart="5.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape6_edge"/>
+    <trip id="6" depart="6.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape6_edge"/>
+    <trip id="7" depart="7.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape8_edge"/>
+    <trip id="8" depart="8.00" from="Shape3_edge" to="Shape9_edge" via="Shape16_edge Shape15_edge Shape14_edge Shape17_edge"/>
+    <trip id="9" depart="9.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape6_edge"/>
+    <trip id="10" depart="10.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape6_edge"/>
+    <trip id="11" depart="11.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape6_edge"/>
+    <trip id="12" depart="12.00" from="Shape10_edge" to="Shape1_edge" via="Shape11_edge Shape12_edge Shape13_edge Shape5_edge Shape4_edge Shape7_edge Shape6_edge"/>
+    <trip id="13" depart="13.00" from="Shape3_edge" to="Shape9_edge" via="Shape16_edge Shape15_edge Shape14_edge Shape17_edge"/>
+    <trip id="14" depart="14.00" from="Shape3_edge" to="Shape9_edge" via="Shape16_edge Shape15_edge Shape14_edge Shape17_edge"/>
+    <trip id="15" depart="15.00" from="Shape3_edge" to="Shape9_edge" via="Shape16_edge Shape15_edge Shape14_edge Shape17_edge"/>
+    <trip id="16" depart="16.00" from="Shape3_edge" to="Shape9_edge" via="Shape16_edge Shape15_edge Shape14_edge Shape17_edge"/>
+</routes>

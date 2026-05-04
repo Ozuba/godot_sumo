@@ -20,7 +20,7 @@ file(GLOB GENERATED_SOURCES "src/generated/*.cpp")
 # For now we add the GDExtension entrypoint and our main Singleton manually.
 target_sources(godot_sumo PRIVATE
     src/register_types.cpp
-    src/SumoSingleton.cpp
+    src/Sumo.cpp
     ${GENERATED_SOURCES}
 )
 
